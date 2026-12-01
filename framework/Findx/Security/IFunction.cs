@@ -61,4 +61,9 @@ public interface IFunction : IEntity<long>
 	///     获取或设置 是否锁定
 	/// </summary>
 	public bool IsLocked { get; set; }
+
+	/// <summary>
+	///     获取 功能唯一键；默认按 Area/Controller/Action/HttpMethod 生成，具体实现可覆盖并缓存
+	/// </summary>
+	public string FunctionKey => FunctionKeyBuilder.Build(this);
 }

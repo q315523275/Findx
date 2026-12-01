@@ -90,7 +90,7 @@ public class WeChatNotifyChannel : INotifyChannel
     {
         try
         {
-            using var client = CreateClient();
+            var client = CreateClient();
             var response = await client.PostAsJsonAsync($"{SendUrl}?access_token={Uri.EscapeDataString(token)}", body, null, cancellationToken);
             var text = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)

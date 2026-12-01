@@ -9,7 +9,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_roles")]
 [EntityExtension(DataSource = "system")]
-public class SysRoleInfo : FullAuditedBase<long, long>, ITenant<long>, ISoftDeletable
+public class SysRoleInfo : SysEntityBase, ITenant<long>, ISoftDeletable
 {
     /// <summary>
     ///     角色id

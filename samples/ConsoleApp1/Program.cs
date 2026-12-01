@@ -15,6 +15,7 @@ using System.Text.Json.Serialization;
 using ConsoleApp1;
 using CsvHelper;
 using Findx;
+using Findx.Common.HashEx;
 using Findx.Configuration;
 using Findx.Configuration.Extensions;
 using Findx.Data;
@@ -42,23 +43,23 @@ Console.WriteLine("Hello, World!");
 Console.WriteLine(Environment.MachineName);
 
 // 一致哈希
-// var nodes = new ConsistentHash<string>();
-// nodes.Add("192.168.1.101");
-// nodes.Add("192.168.1.102");
-// nodes.Add("192.168.1.103");
-// nodes.Add("192.168.1.104");
-// nodes.Add("192.168.1.105");
-// nodes.Add("192.168.1.106");
-// var dict = new ConcurrentDictionary<string, int>();
-// for (var i = 0; i < 100000; i++)
-// {
-//     var node = nodes.GetItemNode("127.0.0.1"); // 指定固定内容
-//     dict.AddOrUpdate(node, 1, (_, value) => value + 1);
-// }
-// foreach (var item in dict)
-// {
-//     Console.WriteLine($"{item.Key}:{item.Value}");
-// }
+var nodes = new ConsistentHash<string>();
+nodes.Add("192.168.1.101");
+nodes.Add("192.168.1.102");
+nodes.Add("192.168.1.103");
+nodes.Add("192.168.1.104");
+nodes.Add("192.168.1.105");
+nodes.Add("192.168.1.106");
+var dict = new ConcurrentDictionary<string, int>();
+for (var i = 0; i < 100000; i++)
+{
+    var node = nodes.GetItemNode("127.0.0.1"); // 指定固定内容
+    dict.AddOrUpdate(node, 1, (_, value) => value + 1);
+}
+foreach (var item in dict)
+{
+    Console.WriteLine($"{item.Key}:{item.Value}");
+}
 
 
 // 正则

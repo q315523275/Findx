@@ -8,7 +8,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_tenants")]
 [EntityExtension(DataSource = "system")]
-public class SysTenantInfo : FullAuditedBase<long, long>, ISoftDeletable
+public class SysTenantInfo : SysEntityBase, ISoftDeletable
 {
     /// <summary>
     ///     租户id

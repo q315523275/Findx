@@ -91,8 +91,9 @@ public class FindxCoreModule : StartupModule
         services.AddSingleton<IExceptionNotifier, ExceptionNotifier>();
         services.AddSingleton<IExceptionSubscriber, NullExceptionSubscriber>();
 
-        // 锁
-        services.AddSingleton<ILock, LocalCacheLock>();
+        //  锁：默认进程内锁改为 SemaphoreSlim 实现（释放即唤醒、无缓存淘汰）；
+        //  最后注册的 ILock 为默认实现，Redis 模块启用后会覆盖为 RedisLock。
+        services.AddSingleton<ILock, LocalLock>();
         services.AddSingleton<ILockFactory, LockFactory>();
 
         // 反射查询器

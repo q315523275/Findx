@@ -29,9 +29,7 @@ public class DefaultFlwActorProvider: IFlwActorProvider
 
         foreach (var actor in context.Node.Props.Assignee)
         {
-            var type = actor.Type?.Trim().ToLowerInvariant();
-
-            if (type == "creator")
+            if (FlwActorTypeParser.IsCreator(actor.Type))
             {
                 result.Add(new FlwTaskActorInfo
                 {
@@ -43,7 +41,7 @@ public class DefaultFlwActorProvider: IFlwActorProvider
                 continue;
             }
 
-            if (type == "superior")
+            if (FlwActorTypeParser.IsSuperior(actor.Type))
             {
                 _logger?.LogWarning("节点[{Node}]的 superior 办理人需要组织架构数据，默认实现已跳过，请实现 IFlwActorProvider 提供取人逻辑", context.Node.NodeName);
                 continue;
@@ -51,12 +49,14 @@ public class DefaultFlwActorProvider: IFlwActorProvider
 
             if (string.IsNullOrWhiteSpace(actor.Id)) continue;
 
-            var actorType = type switch
+            //  未写类型的历史配置仍按用户处理（保持既有行为）；
+            //  写了却解析不出来的类型不再静默当用户，而是跳过并告警，避免把任务派给一个不存在的人
+            var actorType = FlwActorType.User;
+            if (!string.IsNullOrWhiteSpace(actor.Type) && !FlwActorTypeParser.TryParse(actor.Type, out actorType))
             {
-                "role" => FlwActorType.Role,
-                "dept" or "department" => FlwActorType.Department,
-                _ => FlwActorType.User
-            };
+                _logger?.LogWarning("节点[{Node}]的办理人类型[{Type}]无法识别，已跳过该办理人", context.Node.NodeName, actor.Type);
+                continue;
+            }
 
             result.Add(new FlwTaskActorInfo
             {

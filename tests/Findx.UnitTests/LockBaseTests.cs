@@ -17,8 +17,8 @@ public class LockBaseTests
         public override Task ReleaseAsync(string resource, string lockId, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 
-        public override Task RenewAsync(string resource, string lockId, TimeSpan timeUntilExpires, CancellationToken cancellationToken = default)
-            => Task.CompletedTask;
+        public override Task<bool> RenewAsync(string resource, string lockId, TimeSpan timeUntilExpires, CancellationToken cancellationToken = default)
+            => Task.FromResult(false);
     }
 
     [Fact]
@@ -27,8 +27,8 @@ public class LockBaseTests
         var lockImpl = new AlwaysFailLock();
         var sw = Stopwatch.StartNew();
 
-        // 修复前：退出条件恒真 + 无取消 → 无限自旋；修复后：等满 timeUntilExpires 即返回 null
-        var rlock = await lockImpl.AcquireAsync("resource", TimeSpan.FromMilliseconds(200), isWait: true);
+        // 修复前：退出条件恒真 + 无取消 → 无限自旋；修复后：等满 WaitTimeout 即返回 null
+        var rlock = await lockImpl.AcquireAsync("resource", new LockOptions { WaitTimeout = TimeSpan.FromMilliseconds(200) });
         sw.Stop();
 
         Assert.Null(rlock);
@@ -40,8 +40,8 @@ public class LockBaseTests
     {
         var lockImpl = new AlwaysFailLock();
 
-        // isWait=false：一次尝试失败直接返回，不进入等待循环
-        var rlock = await lockImpl.AcquireAsync("resource", TimeSpan.FromSeconds(30), isWait: false);
+        // WaitTimeout 默认 0：一次尝试失败直接返回，不进入等待循环
+        var rlock = await lockImpl.TryAcquireAsync("resource");
 
         Assert.Null(rlock);
     }

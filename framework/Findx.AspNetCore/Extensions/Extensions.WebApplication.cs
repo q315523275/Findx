@@ -111,17 +111,15 @@ public partial class Extensions
     }
     
     /// <summary>
-    ///     添加Json异常处理器中间件
+    ///     映射区域路由与默认控制器路由
+    ///     <para>等价于 <c>UseEndpoints(builder =&gt; builder.MapControllerRoute(...))</c>，改为直接在 <see cref="WebApplication"/> 上映射，避免 ASP0014 告警</para>
     /// </summary>
     /// <param name="app"></param>
     /// <returns></returns>
     public static WebApplication UseEndpointsWithAreaRoute(this WebApplication app)
     {
-        app.UseEndpoints(builder =>
-        {
-            builder.MapControllerRoute("areas-router", "{area:exists}/{controller=Home}/{action=Index}/{id?}");
-            builder.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
-        });
+        app.MapControllerRoute("areas-router", "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+        app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
         return app;
     }
 

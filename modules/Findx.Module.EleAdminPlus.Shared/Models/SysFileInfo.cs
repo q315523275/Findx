@@ -8,7 +8,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_file_records")]
 [EntityExtension(DataSource = "system")]
-public class SysFileInfo: FullAuditedBase<long, long>, IDataDepartment<long>, ISoftDeletable
+public class SysFileInfo: SysEntityBase, IDataDepartment<long>, ISoftDeletable
 {
     /// <summary>
     ///     字典id

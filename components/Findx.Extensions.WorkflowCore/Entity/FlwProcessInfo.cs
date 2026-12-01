@@ -10,7 +10,7 @@ namespace Findx.Extensions.WorkflowCore.Entity;
 /// </summary>
 [Table("flw_process")]
 [Description("流程定义表")]
-public class FlwProcessInfo: FullEntityBase, ICloneable<FlwProcessInfo>, ISort, ITenant
+public class FlwProcessInfo: FlowEntityBase, ICloneable<FlwProcessInfo>, ISort, ITenant<long>
 {
     /// <summary>
     ///     流程编码
@@ -56,7 +56,7 @@ public class FlwProcessInfo: FullEntityBase, ICloneable<FlwProcessInfo>, ISort, 
     /// <summary>
     ///     流程级表单定义 JSON（对接动态表单时使用，节点可通过 props.formSchema 覆盖）
     /// </summary>
-    [global::FreeSql.DataAnnotations.Column(StringLength = -1)]
+    [global::FreeSql.DataAnnotations.Column(StringLength = -2)]
     public string FormSchema { get; set; }
     
     /// <summary>
@@ -67,7 +67,7 @@ public class FlwProcessInfo: FullEntityBase, ICloneable<FlwProcessInfo>, ISort, 
     /// <summary>
     ///     流程模型定义JSON内容
     /// </summary>
-    [global::FreeSql.DataAnnotations.Column(StringLength = -1)]
+    [global::FreeSql.DataAnnotations.Column(StringLength = -2)]
     public string ModelContent { get; set; }
     
     /// <summary>
@@ -88,7 +88,7 @@ public class FlwProcessInfo: FullEntityBase, ICloneable<FlwProcessInfo>, ISort, 
     /// <summary>
     ///     租户
     /// </summary>
-    public string TenantId { get; set; }
+    public long? TenantId { get; set; }
 
     /// <summary>
     ///     克隆

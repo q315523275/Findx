@@ -244,11 +244,11 @@ public static class EntityExtensions
         var keyType = typeof(TKey);
         
         // 雪花长整形
-        if (typeof(long) == keyType && entity.Id.Equals(default(long))) 
+        if (typeof(long) == keyType && entity.Id.Equals(default(TKey))) 
             entity.Id = ServiceLocator.GetService<IKeyGenerator<long>>().Create().CastTo<TKey>();
 
         // 有序Guid
-        if (typeof(Guid) == keyType && entity.Id.CastTo<Guid>() == Guid.Empty)
+        if (typeof(Guid) == keyType && entity.Id.Equals(default(TKey)))
             entity.Id = ServiceLocator.GetService<IKeyGenerator<Guid>>().Create().CastTo<TKey>();
 
         return entity;

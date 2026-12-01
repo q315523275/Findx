@@ -8,7 +8,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_menus")]
 [EntityExtension(DataSource = "system")]
-public class SysMenuInfo : FullAuditedBase<long, long>, ISort, ISoftDeletable
+public class SysMenuInfo : SysEntityBase, ISort, ISoftDeletable
 {
     /// <summary>
     ///     菜单id

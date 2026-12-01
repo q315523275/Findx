@@ -41,6 +41,7 @@ public class RoundRobinDispatchStrategy : IDispatchStrategy
         ///     取下一个序号
         /// </summary>
         /// <returns></returns>
-        public int Next() => Interlocked.Increment(ref _value);
+        //  首次返回 0：第一个候选节点先被选中，轮询顺序与候选列表顺序一致
+        public int Next() => Interlocked.Increment(ref _value) - 1;
     }
 }

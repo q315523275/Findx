@@ -10,7 +10,7 @@ namespace Findx.Extensions.WorkflowCore.Entity;
 /// </summary>
 [Table("flw_instance_ext")]
 [Description("扩展流程实例表")]
-public class FlwExtInstanceInfo: EntityBase
+public class FlwExtInstanceInfo: EntityBase<long>, ITenant<long>
 {
     /// <summary>
     ///     程实例ID
@@ -35,6 +35,11 @@ public class FlwExtInstanceInfo: EntityBase
     /// <summary>
     ///     流程模型定义JSON内容
     /// </summary>
-    [global::FreeSql.DataAnnotations.Column(StringLength = -1)]
+    [global::FreeSql.DataAnnotations.Column(StringLength = -2)]
     public string ModelContent { get; set; }
+
+    /// <summary>
+    ///     租户ID
+    /// </summary>
+    public long? TenantId { get; set; }
 }

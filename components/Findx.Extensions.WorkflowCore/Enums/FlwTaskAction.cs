@@ -43,5 +43,10 @@ public enum FlwTaskAction
     /// <summary>
     ///     自动完成（无人办理或触发器回调）
     /// </summary>
-    AutoComplete = 7
+    AutoComplete = 7,
+
+    /// <summary>
+    ///     评论：不改变任务状态，只在审批记录里留一条留言
+    /// </summary>
+    Comment = 8
 }

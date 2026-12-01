@@ -65,7 +65,7 @@ public class JobExecutorTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_UnknownJob_ReturnsSilently()
+    public async Task ExecuteAsync_UnknownJob_ShouldReportFailure()
     {
         var workSet = new JobWorkSet();
         var provider = new ServiceCollection().BuildServiceProvider();
@@ -74,6 +74,9 @@ public class JobExecutorTests
         var executor = new JobExecutor(workSet, NullLogger<JobExecutor>.Instance);
 
         await executor.ExecuteAsync(context);
-        Assert.True(context.JobResult.IsSuccess);
+
+        //  未注册的作业不能静默成功：否则调度侧会清零重试计数，把"没执行"当成"执行完成"
+        Assert.False(context.JobResult.IsSuccess);
+        Assert.Contains("未注册", context.JobResult.Message);
     }
 }

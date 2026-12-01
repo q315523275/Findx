@@ -93,7 +93,7 @@ public class CurrentUser : ICurrentUser, ITransientDependency
     /// <returns></returns>
     public IEnumerable<Claim> FindClaims(string claimType)
     {
-        return _principal?.Identity?.GetClaims(claimType) ?? Array.Empty<Claim>();
+        return _principal?.Identity?.GetClaims(claimType) ?? [];
     }
 
     /// <summary>

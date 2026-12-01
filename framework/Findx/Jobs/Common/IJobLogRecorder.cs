@@ -4,7 +4,7 @@ namespace Findx.Jobs.Common;
 
 /// <summary>
 ///     作业执行日志记录器：由执行宿主（如分布式调度组件）注入，Job 可通过
-///     <see cref="JobExecuteContext.LogRecorder"/> 主动记录执行过程信息。
+///     <see cref="Findx.Jobs.Client.JobExecuteContext.LogRecorder"/> 主动记录执行过程信息。
 ///     <para>与 ILogger 的关系是"补充"而不是替代：ILogger 面向运行日志，这里记录的是该次执行的过程轨迹，
 ///     会被宿主采集进执行记录（可落库、可在管理面按 TraceId 查看）。</para>
 /// </summary>

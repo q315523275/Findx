@@ -13,7 +13,7 @@ namespace Findx.Extensions.WorkflowCore.Entity;
 [FsIndex("idx_flw_actor_task", "TaskId")]
 [FsIndex("idx_flw_actor_actor", "ActorId,InstanceId")]
 [Description("任务参与者表")]
-public class FlwTaskActorInfo: EntityBase, ITenant
+public class FlwTaskActorInfo: EntityBase<long>, ITenant<long>
 {
     /// <summary>
     ///     流程实例ID
@@ -41,6 +41,15 @@ public class FlwTaskActorInfo: EntityBase, ITenant
     public FlwActorType ActorType { get; set; }
 
     /// <summary>
+    ///     参与者来源（流程预设 / 并加签）
+    /// </summary>
+    /// <remarks>
+    ///     减签的语义是「撤销并加签」，只允许移除来源为并加签的人员；流程预设的审批人是流程设计的
+    ///     一部分，改人应走转办或调整流程，不能在办理环节被悄悄减掉，否则审批链被篡改且无法追溯责任。
+    /// </remarks>
+    public FlwActorSource Source { get; set; }
+
+    /// <summary>
     ///     权重（票签按比例计权；转办/委托任务为 1 表示代理人）
     /// </summary>
     public int Weight { get; set; }
@@ -58,11 +67,11 @@ public class FlwTaskActorInfo: EntityBase, ITenant
     /// <summary>
     ///     扩展 json
     /// </summary>
-    [global::FreeSql.DataAnnotations.Column(StringLength = -1)]
+    [global::FreeSql.DataAnnotations.Column(StringLength = -2)]
     public string Ext { get; set; }
 
     /// <summary>
     ///     租户
     /// </summary>
-    public string TenantId { get; set; }
+    public long? TenantId { get; set; }
 }

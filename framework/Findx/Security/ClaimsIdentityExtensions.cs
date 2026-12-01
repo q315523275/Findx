@@ -178,18 +178,18 @@ public static class ClaimsIdentityExtensions
     ///     角色解析缓存：同一请求内多个授权点会重复取角色，按 ClaimsIdentity 实例缓存，避免重复遍历与 Split
     ///     <para>ClaimsIdentity 生命周期结束后由弱引用表自动回收；运行期增删角色 claim 后如需立即生效需自行清理缓存</para>
     /// </summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ClaimsIdentity, string[]> RolesCache = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ClaimsIdentity, List<string>> RolesCache = new();
 
     /// <summary>
     ///     获取所有角色
     /// </summary>
-    public static IEnumerable<string> GetRoles(this IIdentity identity)
+    public static List<string> GetRoles(this IIdentity identity)
     {
         Check.NotNull(identity, nameof(identity));
         if (identity is not ClaimsIdentity claimsIdentity) return [];
         //  不知道什么原因，netcore认证组建会自动将自定义role key转换为 System.Security.Claims.ClaimTypes.Role key
         return RolesCache.GetValue(claimsIdentity, static ci => ci.FindAll(System.Security.Claims.ClaimTypes.Role)
                                                                   .SelectMany(m => m.Value.Split(Separator, StringSplitOptions.RemoveEmptyEntries))
-                                                                  .ToArray());
+                                                                  .ToList());
     }
 }

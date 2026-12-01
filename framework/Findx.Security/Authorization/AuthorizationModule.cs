@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using Findx.AspNetCore;
+using Findx.AspNetCore.Mvc;
 using Findx.Extensions;
 using Findx.Modularity;
 using Microsoft.AspNetCore.Authorization;
@@ -43,7 +44,7 @@ public class AuthorizationModule : WebApplicationModuleBase
         
         services.AddAuthorization(opts =>
         {
-            opts.AddPolicy(FunctionRequirement.Policy, policy => policy.AddRequirements(new FunctionRequirement()));
+            opts.AddPolicy(PreAuthorize.Policy, policy => policy.AddRequirements(new FunctionRequirement()));
         });
         services.AddScoped<IAuthorizationHandler, FunctionRequirementHandler>();
         return services;

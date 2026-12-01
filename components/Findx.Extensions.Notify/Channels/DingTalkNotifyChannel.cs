@@ -63,7 +63,7 @@ public class DingTalkNotifyChannel : INotifyChannel
 
         try
         {
-            using var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(Math.Max(1, _options.TimeoutSeconds));
             var response = await client.PostAsJsonAsync(url, body, null, cancellationToken);
             var text = await response.Content.ReadAsStringAsync(cancellationToken);

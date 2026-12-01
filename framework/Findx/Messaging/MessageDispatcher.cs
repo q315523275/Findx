@@ -6,7 +6,9 @@ namespace Findx.Messaging;
 /// <summary>
 ///     消息传递服务
 /// </summary>
+#pragma warning disable CS0618 // 兼容保留：IMessageDispatcher 已标记过时，本类是它到 IMessageBroker 的适配实现
 public class MessageDispatcher : IMessageDispatcher
+#pragma warning restore CS0618
 {
     private readonly IMessageBroker _messageBroker;
 

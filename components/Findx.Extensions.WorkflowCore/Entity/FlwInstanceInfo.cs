@@ -12,7 +12,7 @@ namespace Findx.Extensions.WorkflowCore.Entity;
 [Table("flw_instance")]
 [FsIndex("idx_flw_instance_creator", "CreatorId,Id")]
 [Description("流程实例表")]
-public class FlwInstanceInfo: FullEntityBase
+public class FlwInstanceInfo: FlowEntityBase, ITenant<long>
 {
     /// <summary>
     ///     流程定义ID
@@ -84,4 +84,15 @@ public class FlwInstanceInfo: FullEntityBase
     ///     期望完成时间
     /// </summary>
     public DateTime? ExpireTime { get; set; }
+    
+    /// <summary>
+    ///     版本号
+    /// </summary>
+    [global::FreeSql.DataAnnotations.Column(IsVersion = true)]
+    public int Version { get; set; }
+
+    /// <summary>
+    ///     租户ID
+    /// </summary>
+    public long? TenantId { get; set; }
 }

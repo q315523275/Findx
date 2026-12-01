@@ -8,7 +8,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_application_members")]
 [EntityExtension(DataSource = "system")]
-public class SysAppUserInfo : FullAuditedBase<long, long>, ITenant<long>
+public class SysAppUserInfo : SysEntityBase, ITenant<long>
 {
     /// <summary>
     ///     主键id

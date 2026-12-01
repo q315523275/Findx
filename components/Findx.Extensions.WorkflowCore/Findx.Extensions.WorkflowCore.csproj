@@ -6,14 +6,13 @@
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <PackageVersion>11.1.2026.1111</PackageVersion>
-        <Description>Findx工作流核心扩展模块</Description>
+        <PackageVersion>11.1.2026.1202</PackageVersion>
+        <Description>Findx工作流核心扩展模块（引擎、实体、存储与审批面板服务，不含 HTTP 入口）</Description>
         <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\framework\Findx.AspNetCore\Findx.AspNetCore.csproj" />
-      <ProjectReference Include="..\..\modules\Findx.Module.EleAdminPlus.Shared\Findx.Module.EleAdminPlus.Shared.csproj" />
+      <ProjectReference Include="..\..\framework\Findx.FreeSql\Findx.FreeSql.csproj" />
     </ItemGroup>
 
 </Project>

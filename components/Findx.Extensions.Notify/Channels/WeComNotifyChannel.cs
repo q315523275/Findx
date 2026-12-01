@@ -86,7 +86,7 @@ public class WeComNotifyChannel : INotifyChannel
         {
             var token = await _tokenProvider.GetAsync(async ct =>
             {
-                using var client = CreateClient();
+                var client = CreateClient();
                 var url = $"{TokenUrl}?corpid={Uri.EscapeDataString(_options.WeCom.CorpId)}&corpsecret={Uri.EscapeDataString(_options.WeCom.Secret)}";
                 var response = await client.GetAsync(url, ct);
                 var text = await response.Content.ReadAsStringAsync(ct);
@@ -125,7 +125,7 @@ public class WeComNotifyChannel : INotifyChannel
     {
         try
         {
-            using var client = CreateClient();
+            var client = CreateClient();
             var response = await client.PostAsJsonAsync(url, body, null, cancellationToken);
             var text = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)

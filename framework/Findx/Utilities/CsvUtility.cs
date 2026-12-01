@@ -60,11 +60,8 @@ public static class CsvUtility
         var properties = SingletonDictionary<Type, PropertyInfo[]>.Instance.GetOrAdd(entityType, () => entityType.GetProperties());
         var csvDelimiters = csvDelimiter.ToCharArray();
         using var reader = new StreamReader(path);
-        while (!reader.EndOfStream)
+        while (await reader.ReadLineAsync() is { } line)
         {
-            var line = await reader.ReadLineAsync();
-            if (line == null) continue;
-            
             var values = line.Split(csvDelimiters);
             if (properties.Length != values.Length) continue;
             

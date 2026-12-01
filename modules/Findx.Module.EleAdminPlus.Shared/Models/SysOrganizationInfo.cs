@@ -8,7 +8,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_organizations")]
 [EntityExtension(DataSource = "system")]
-public class SysOrganizationInfo : FullAuditedBase<long, long>, IDataOwner<long>, ISort, ISoftDeletable
+public class SysOrganizationInfo : SysEntityBase, IDataOwner<long>, ISort, ISoftDeletable
 {
     /// <summary>
     ///     机构id

@@ -1,37 +1,70 @@
 # Findx.Extensions.WorkflowCore
 
-FlowLong（飞龙）风格的树形节点驱动审批流组件。流程定义是一棵 JSON 树，节点只认自己的后继（`childNode`），没有回溯连线；驳回、回退、复审回路通过"驳回 + 指定节点"或路由分支（`Route`）实现。核心是 8 张表的 JSON 模型 + 一个执行引擎，会签、或签、顺签、并行、包容、条件、路由、触发器、子流程都在同一套驱动里处理。
+FlowLong（飞龙）风格的树形节点驱动审批流组件。流程定义是一棵 JSON 树，节点只认自己的后继（`childNode`），没有回溯连线；驳回、回退、复审回路通过"驳回 + 指定节点"或路由分支（`Route`）实现。核心是 9 张表的 JSON 模型 + 一个执行引擎（`FlowEngine`），会签、或签、顺签、并行、包容、条件、路由、触发器、子流程都在同一套驱动里处理。
 
 > Nuget 包引用
 
-```
-Findx.Extensions.WorkflowCore
-```
+| 包 | 内容 | 依赖 |
+|---|---|---|
+| `Findx.Extensions.WorkflowCore` | 9 张表实体、引擎、存储、审批面板服务 | `Findx.FreeSql`（**不含** `Microsoft.AspNetCore.App`） |
+| `Findx.Extensions.WorkflowCore.AspNetCore` | `/api/flw/*` 控制器与控制器基类 | 上一包 + `Findx.AspNetCore` |
 
-目标框架：`net6.0` / `net8.0`，依赖 `Findx.AspNetCore` 与 `Findx.Module.EleAdminPlus.Shared`（当前用户模型取自 `IWorkContext`）。
+目标框架：`net6.0` / `net8.0` / `net10.0`。只有需要 HTTP 入口的宿主才引第二个包；控制台作业、调度节点引核心包即可，发布输出里不会出现 ASP.NET 程序集（边界由 `WorkflowCorePackagingTests` 反查引用程序集守护）。当前用户取自 `Findx.Security.ICurrentUser`，只在 Web 包的控制器基类里解析；引擎只吃 `FlwCreator`，不对 EleAdminPlus 的用户模型产生依赖。
 
 > 本包无独立的 DI 扩展方法
 
-通过 `StartupModule` 机制自动装配：
+通过 `StartupModule` 机制自动装配，两个包各自有一个模块，随引用自动发现：
 
 ```csharp
-builder.Services.AddFindx().AddModules();   // 自动发现 WorkflowCoreModule
+builder.Services.AddFindx().AddModules();   // 自动发现 WorkflowCoreModule / WorkflowCoreAspNetCoreModule
 ```
+
+`WorkflowCoreAspNetCoreModule`（`ModuleLevel.Application`，`Order = 131`）只做一件事：把控制器所在程序集登记进 `ApplicationPartManager`，让 `/api/flw/*` 在 NuGet 引用形态下也能被 MVC 发现，不依赖框架的"候选程序集"启发式判断。
 
 `WorkflowCoreModule`（`ModuleLevel.Application`，`Order = 130`）注册：
 
 ```csharp
 services.Configure<WorkflowCoreOptions>(configuration.GetSection("Findx:Workflow"));
 
-services.AddScoped<FlwStore>();                        // 8 表读写
-services.AddScoped<IFlowLongEngine, FlowLongEngine>(); // 执行引擎
-services.AddScoped<FlwTimeoutHandler>();               // 提醒与超时处理
+services.AddScoped<FlwStore>();              // 9 表读写
+services.AddScoped<FlwTimeoutHandler>();     // 提醒与超时处理
 
 services.TryAddScoped<IFlwActorProvider, DefaultFlwActorProvider>();  // 办理人解析扩展点
 services.TryAddScoped<IFlwTaskNotifier, DefaultFlwTaskNotifier>();    // 通知扩展点
+services.TryAddScoped<FlwBusinessAdapterRegistry>();                  // 业务单据适配器注册表
+
+//  引擎协作者 + 门面：回调外呼 → 节点执行 → 命令/查询
+services.TryAddScoped<FlwCallbackDispatcher>();
+services.TryAddScoped<FlwTaskContextLoader>();
+services.TryAddScoped<FlwChildProcessRunner>();
+services.TryAddScoped<NodeExecutor>();
+services.TryAddScoped<FlwSignService>();
+services.TryAddScoped<FlowCommandService>();
+services.TryAddScoped<FlowQueryService>();
+services.TryAddScoped<IFlowEngine, FlowEngine>();
+
+//  审批组件：面板 / 列表 / 发起页
+services.TryAddScoped<FlwTimelineBuilder>();
+services.TryAddScoped<FlwTaskListReader>();
+services.TryAddScoped<FlwStartPageReader>();
+services.AddScoped<FlwPanelService>();
 ```
 
-两个 `TryAdd` 都可以被宿主 `Replace` 接管，不注册就用默认实现。
+两个 `TryAdd` 扩展点（以及适配器注册表）都可以被宿主 `Replace` 接管，不注册就用默认实现。
+
+> 组件内部分层
+
+引擎不再是单个 `partial` 上帝类，按职责拆到 `Engine` 子目录：
+
+| 目录 | 内容 |
+|---|---|
+| `Engine/Runtime` | `FlowEngine`（门面）/ `FlowCommandService`（写）/ `FlowQueryService`（读）/ `NodeExecutor` / `FlwNodeAdvancer` / `FlwSession`（工作单元与提交后队列） |
+| `Engine/Sign` | 会签、或签、顺签的建任务与推进判定（`FlwSignService` / `FlwSignPlan`） |
+| `Engine/Business` | 业务适配器注册表、外呼分发、子流程启动 |
+| `Engine/Model` | 模型解析、节点索引、条件求值、变量读写 |
+| `Engine/Notify` | 默认任务通知实现 |
+| `Storage` | `FlwStore` 按聚合拆分的读写方法 |
+| `ServiceDefaults` | 审批面板、时间轴、待办/发起页读取、超时处理 |
 
 ## Json 配置
 
@@ -56,6 +89,7 @@ services.TryAddScoped<IFlwTaskNotifier, DefaultFlwTaskNotifier>();    // 通知�
       }
     },
     "Workflow": {
+      "DataSource": "Workflow",
       "TimeoutEnabled": true,
       "TimeoutAction": "Remind",
       "ScanBatchSize": 200
@@ -68,14 +102,15 @@ services.TryAddScoped<IFlwTaskNotifier, DefaultFlwTaskNotifier>();    // 通知�
 }
 ```
 
-> 8 张表的实体都标了 `[EntityExtension(DataSource = "Workflow")]`
+> 9 张表的实体默认跟随主数据源；配置 `Findx:Workflow:DataSource` 后，模块启动时把该标识写入实体的 `EntityExtension.DataSource`（实体类上不写死，换库只改配置）
 
-数据源键名必须是 `Workflow`，它对应 `Findx:FreeSql:DataSource` 下的同名键。`Strict = true` 时缺失该键会直接抛异常；`Strict = false` 会静默回落到 `Primary` 库，工作流表会和业务表混在一个库里，不建议。
+该标识必须能在 `Findx:FreeSql:DataSource` 下找到同名键，或命中某个数据源的 `DataSourceSharing` 别名。`Strict = true` 时缺失会直接抛异常；`Strict = false` 会静默回落到 `Primary` 库，工作流表会和业务表混在一个库里，不建议。
 
 > 组件配置（`Findx:Workflow`）
 
 | 配置项 | 默认值 | 说明 |
 |---|---|---|
+| `DataSource` | 空 | 9 张表归属的数据源标识。为空跟随主数据源；推荐用 `DataSourceSharing` 别名到主库，兼得独立标识与共用事务 |
 | `TimeoutEnabled` | `false` | 是否启用任务提醒与超时扫描。**默认关闭**，开启后才会改动任务数据 |
 | `TimeoutAction` | `None` | 到期处理动作：`None` / `Remind` / `AutoApprove` / `AutoReject` |
 | `ScanBatchSize` | `200` | 单次扫描任务数量上限 |
@@ -89,7 +124,7 @@ services.TryAddScoped<IFlwTaskNotifier, DefaultFlwTaskNotifier>();    // 通知�
 
 `FlwTaskTimeoutJob` 打了 `[Job(Cron = "0 * * * * ?")]`，`JobFinder` 会扫所有已加载程序集里的 `IJob` 自动注册，**不需要手工 `services.AddTransient`**。
 
-## 八张表
+## 九张表
 
 表名采用下划线，C# 属性与列名采用大驼峰（`NameConvertType = None`）。
 
@@ -101,14 +136,15 @@ services.TryAddScoped<IFlwTaskNotifier, DefaultFlwTaskNotifier>();    // 通知�
 | `flw_instance_ext` | 实例模型快照 | `InstanceId` / `ProcessId` / `ProcessName` / `ProcessType` / `ModelContent` |
 | `flw_task` | 活动任务 | `InstanceId` / `ParentTaskId` / `TaskKey` / `TaskName` / `TaskType` / `PerformType` / `Variable` / `ExpireTime` / `RemindTime` / `RemindRepeat` / `Viewed` / `AssignorId` |
 | `flw_task_his` | 任务归档 | 同活动任务，另加 `CallProcessId` / `CallInstanceId` / `FinishTime` / `TaskState` / `Duration` / `Comment` / `Action` |
-| `flw_task_actor` | 任务参与者 | `TaskId` / `InstanceId` / `ActorId` / `ActorName` / `ActorType`（0 用户 / 1 角色 / 2 部门）/ `Weight` / `AgentId` |
+| `flw_task_actor` | 任务参与者 | `TaskId` / `InstanceId` / `ActorId` / `ActorName` / `ActorType`（0 用户 / 1 角色 / 2 部门）/ `Source`（0 预设 / 1 并加签）/ `Weight` / `AgentId` |
 | `flw_task_actor_his` | 参与者归档 | 结构同活动表，`FlwHisTaskActorInfo` 直接继承 `FlwTaskActorInfo` |
+| `flw_task_operation` | 任务操作记录 | 转办 / 加签 / 减签 / 评论这类**不结束任务**的动作用：`InstanceId` / `TaskId` / `TaskKey` / `TaskName` / `Action` / `OperatorId` / `TargetActorId` / `Comment` |
 
 > 三个要点
 
 1. `flw_instance_ext` 是**发起时复制的一份模型快照**，之后修改流程定义不影响在途实例，这是"模型版本化"的关键
 2. 任务办结时活动表记录**移到**历史表，活动表不再有该任务，所以"活动任务 = 待办"可以直接查 `flw_task`
-3. `flw_task_actor_his` 保留办理痕迹，转办/加签都能追溯
+3. `flw_task_actor_his` 保留办理痕迹，`flw_task_operation` 保留**未结束任务**的操作痕迹（转办、加签、减签、评论）；两条链路合起来才是完整追溯
 
 ## 流程模型
 
@@ -212,7 +248,7 @@ ERP 的审批流程设计器把以下配置放在这里：
 | `approverType` / `isHandler` | 审批人员类型 / 仅办理不做决策 | 否（设计意图） |
 | `formPermissions` | 字段级 可编辑/只读/隐藏 | 否（需宿主渲染表单时消费） |
 | `timeoutAction` / `remindEnabled` | 节点级超时动作与提醒 | 超时动作由全局 `FlwTimeoutHandler` 决定 |
-| `operations.transfer / addSign / rejectBack / cc` | 允许转交 / 加签减签 / 回退 / 抄送 | **是**，`panel.actions` 会据此过滤 |
+| `operations.transfer / addSign / reduceSign / rejectBack` | 允许转交 / 加签 / 减签 / 回退 | **是**，`panel.actions` 会据此过滤 |
 | `rejectPolicy` | `prev` 上一节点 / `creator` 发起人 / `specified` 指定节点 / `terminate` 终止 | **是**，`panel.rejectPolicy` 下发给前端 |
 | `rejectTargetKey` | `specified` 时的目标节点 key | **是** |
 
@@ -284,7 +320,7 @@ ERP 的审批流程设计器把以下配置放在这里：
 ## 引擎 API
 
 ```csharp
-public interface IFlowLongEngine
+public interface IFlowEngine
 {
     Task<FlwInstanceInfo> StartAsync(FlwStartArgs args, CancellationToken ct = default);
 
@@ -293,26 +329,38 @@ public interface IFlowLongEngine
     Task RevokeAsync(long instanceId, FlwCreator actor, string comment = null, CancellationToken ct = default);
     Task TransferAsync(long taskId, FlwCreator actor, FlwCreator target, CancellationToken ct = default);
     Task AddSignAsync(long taskId, FlwCreator actor, List<FlwActorModel> actors, CancellationToken ct = default);
+    Task ReduceSignAsync(long taskId, FlwCreator actor, List<string> actorIds, CancellationToken ct = default);
     Task JumpAsync(long taskId, FlwCreator actor, string targetNodeKey, string comment = null, CancellationToken ct = default);
+    Task TerminateAsync(long instanceId, FlwCreator actor, string comment = null, CancellationToken ct = default);
+    Task<bool> RevokeFinishedByBusinessAsync(string businessType, long businessId, FlwCreator actor, string comment = null, CancellationToken ct = default);
     Task CompleteTriggerAsync(long taskId, FlwCreator actor, string comment = null, CancellationToken ct = default);
 
-    Task<List<FlwTaskInfo>> GetTodoTasksAsync(FlwCreator actor, int top = 100, CancellationToken ct = default);
-    Task<List<FlwHisTaskInfo>> GetDoneTasksAsync(FlwCreator actor, int top = 100, CancellationToken ct = default);
+    Task<List<FlwTaskInfo>> GetTodoTasksAsync(FlwCreator actor, int skip = 0, int top = 100, CancellationToken ct = default, string businessType = null);
+    Task<List<FlwHisTaskInfo>> GetDoneTasksAsync(FlwCreator actor, int skip = 0, int top = 100, CancellationToken ct = default, string businessType = null);
     Task<FlwInstanceInfo> GetInstanceAsync(long instanceId, CancellationToken ct = default);
     Task<FlwInstanceDetail> GetInstanceDetailAsync(long instanceId, CancellationToken ct = default);
 }
 ```
 
+几个容易踩的参数语义：
+
+- `ReduceSignAsync` 只能撤销**并加签**进来的人（见 `FlwTaskActorInfo.Source`），预设审批人、转办来的人都会被拒
+- `RevokeFinishedByBusinessAsync` 是给业务**反审核**用的：只把实例状态改为「已撤销」，不回调业务适配器，单据状态由调用方自己回写
+- `TerminateAsync` 刻意不校验发起人（管理员作废场景），Controller 层需要自己加权限点
+- `GetTodoTasksAsync` / `GetDoneTasksAsync` 的 `businessType` 会下推到 SQL，分页在库里完成，不要取回内存再过滤
+
 > 发起 → 办结
 
 ```csharp
-var engine = serviceProvider.GetRequiredService<IFlowLongEngine>();
+var engine = serviceProvider.GetRequiredService<IFlowEngine>();
 
 //  发起：processKey 与 processId 二选一，variables 供条件分支使用
 var instance = await engine.StartAsync(new FlwStartArgs
 {
     ProcessKey = "leave",
     BusinessKey = "LV-2026-0001",
+    BusinessType = "hrm.leave",
+    BusinessId = 0,
     Creator = new FlwCreator("1001", "张三"),
     Variables = new Dictionary<string, object> { ["days"] = 5, ["reason"] = "年假返乡" }
 });
@@ -324,38 +372,61 @@ await engine.ApproveAsync(taskId, new FlwCreator("1002", "李总"), "同意", ne
 await engine.RejectAsync(taskId, new FlwCreator("1002", "李总"), "金额需重新核算", targetNodeKey: null, endProcess: false);
 ```
 
-`StartAsync` 的 `BusinessKey` 会落到 `flw_instance.BusinessCode`（DTO 与实体字段名不同，对接时注意）。
+`FlwStartArgs` 的关键字段：`ProcessKey` / `ProcessId`（二选一，`ProcessId` 优先）、`BusinessType` / `BusinessId`（业务锚点，`BusinessType` 为空时取流程定义上的值）、`BusinessKey`（落到 `flw_instance.BusinessCode`，DTO 与实体字段名不同）、`InstanceNo`（为空自动生成）、`Priority`、`ExpireTime`。
 
 ## REST API
 
-控制器统一 `[Area("flw")]`，路由前缀 `/api/flw`。当前操作人从 `IWorkContext.ContextUser` / `ICurrentUser` 取，不需要前端传。
+本节接口由 `Findx.Extensions.WorkflowCore.AspNetCore` 提供；只引核心包时这些路由不会注册，访问返回 404（这是拆包后唯一"静默"的失败模式，升级时请显式加包引用）。
+
+控制器统一 `[Area("flw")]`，路由前缀 `/api/flw`。当前操作人取 `Findx.Security.ICurrentUser`（含 `UserId` / `Nickname` / `OrgId` / 角色声明），不需要前端传。审批面板相关接口见后文「审批组件」一节。
+
+> 流程定义 `/api/flw/model`
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/flw/model/page` | 流程定义分页 |
-| POST | `/api/flw/model/add` | 新增定义（含 `modelContent` 之外的元数据） |
+| GET | `/api/flw/model/business-types` | 已注册适配器的业务模块清单（设计器选择业务类型用，带 `DisplayName`） |
+| GET | `/api/flw/model/business-fields?businessType=` | 该业务可用的条件字段（设计器条件分支下拉用） |
+| POST | `/api/flw/model/add` | 新增定义（主键显式用雪花生成，不再出现 `Id = 0`） |
 | POST | `/api/flw/model/edit` | 编辑定义 |
 | GET | `/api/flw/model/detail?id=` | 详情（含完整 `ModelContent`） |
 | POST | `/api/flw/model/publish?id=` | 发布：校验模型 JSON，同编码旧版本置 `Status = 2` |
+| POST | `/api/flw/model/disable?id=` | 停用定义 |
+| POST | `/api/flw/model/delete` | 删除定义，body 是 `List<long>`（不是 JSON 对象） |
+
+> 实例 `/api/flw/instance`
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
 | POST | `/api/flw/instance/start` | 发起流程 |
 | POST | `/api/flw/instance/revoke` | 撤销（仅发起人） |
-| GET | `/api/flw/instance/detail?instanceId=` | 实例详情（活动任务 + 历史任务） |
+| POST | `/api/flw/instance/terminate` | 强制终止（管理员/业务作废）。**只带 `[Authorize]`，权限点由宿主补** |
+| GET | `/api/flw/instance/detail?instanceId=` | 实例详情（活动任务 + 历史任务 + 时间轴） |
 | GET | `/api/flw/instance/page` | 实例分页 |
-| GET | `/api/flw/task/todo?top=100` | 我的待办 |
-| GET | `/api/flw/task/done?top=100` | 我的已办 |
+
+> 任务 `/api/flw/task`
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/flw/task/todo?skip=&top=` | 我的待办 |
+| GET | `/api/flw/task/done?skip=&top=` | 我的已办 |
 | POST | `/api/flw/task/approve` | 同意 |
-| POST | `/api/flw/task/reject` | 拒绝 / 驳回 |
+| POST | `/api/flw/task/reject` | 拒绝 / 驳回（`targetNodeKey` / `endProcess`） |
 | POST | `/api/flw/task/transfer` | 转办 |
 | POST | `/api/flw/task/addSign` | 加签 |
+| POST | `/api/flw/task/reduceSign` | 减签（只能减并加签进来的人） |
 | POST | `/api/flw/task/jump` | 跳转到指定节点 |
-| POST | `/api/flw/task/completeTrigger` | 完成触发器 / 子流程挂起任务 |
+
+> 触发器任务没有 HTTP 完成入口
+
+`CompleteTriggerAsync` 只提供引擎方法：触发器节点建的是挂起任务，由定时器、MQ 消费者或业务回调拿到 `taskId` 后自行调引擎完成。不给匿名 HTTP 入口是刻意的，避免任意登录用户直接放行挂起流程。
 
 > 发起、同意
 
 ```bash
 curl -X POST http://localhost:8000/api/flw/instance/start \
   -H "Content-Type: application/json" \
-  -d '{"processKey":"leave","businessKey":"LV-2026-0001","variables":{"days":5,"reason":"年假"}}'
+  -d '{"processKey":"leave","businessType":"hrm.leave","businessKey":"LV-2026-0001","variables":{"days":5,"reason":"年假"}}'
 
 curl -X POST http://localhost:8000/api/flw/task/approve \
   -H "Content-Type: application/json" \
@@ -377,9 +448,9 @@ curl -X POST "http://localhost:8000/api/flw/model/publish?id=1"
 
 ```
 StartAsync
-  ├─ 取流程定义 → 解析模型 → 校验
+  ├─ 取流程定义 → 解析模型 → 校验（FlwModelParser）
   ├─ 写 flw_instance + flw_instance_his + flw_instance_ext（模型快照）
-  └─ ExecuteNodeAsync(root.childNode)
+  └─ NodeExecutor 从 root.childNode 开始执行
         Approval      → 解析办理人 → 建任务 + 参与者 → 停
         CarbonCopy    → 建任务 → 继续 childNode（不阻塞）
         Condition     → 求值选中分支 → 进分支首节点
@@ -390,7 +461,7 @@ StartAsync
         CallProcess   → 启动子实例 → 父实例挂 Trigger 任务 → 停
 ```
 
-一次流程操作（发起、办结、驳回、跳转等）的 8 表写入共享同一个 `IUnitOfWork` 事务，中途抛异常整体回滚，不会出现"任务归档了但实例没推进"的中间态。
+一次流程操作（发起、办结、驳回、跳转等）的 9 表写入共享同一个 `IUnitOfWork` 事务，中途抛异常整体回滚，不会出现"任务归档了但实例没推进"的中间态。所有推进判定收敛在 `FlwNodeAdvancer`，会签/顺签/汇聚的"要不要继续走"只有一处实现。
 
 ### 会签 / 或签 / 顺签
 
@@ -413,14 +484,18 @@ StartAsync
 
 | 动作 | 行为 |
 |---|---|
-| 驳回（`endProcess = false`） | 归档同节点全部任务为 `Rejected`；从历史任务里找最近一个**不同 nodeKey** 的审批节点作为回退目标；找不到则结束实例为"拒绝" |
+| 驳回（`endProcess = false`） | 归档同节点全部任务为 `Rejected`；回退目标由 `targetNodeKey` / 节点 `rejectPolicy` 决定（默认上一审批节点）。目标是模型根时按"退回发起人"处理：实例结束为 `Rejected`，由发起人改完重发，不再让同一批人重审 |
 | 驳回（`endProcess = true`） | 直接结束实例，状态 `Rejected` |
 | 撤销 | 仅发起人可撤销（比对 `CreatorId`）；全部活动任务归档为 `Revoked`，实例结束 |
-| 转办 | 旧参与者写历史留痕，替换为目标用户，任务记 `Assignor` |
-| 加签 | 往当前任务追加参与者；会签语义下需都办完才推进 |
+| 强制终止 | 不校验发起人，实例置 `Terminated`，活动任务批量归档；HTTP 入口需宿主补权限点 |
+| 反审核撤销 | `RevokeFinishedByBusinessAsync` 只改实例状态，不回调适配器，单据状态由调用方回写 |
+| 转办 | 旧参与者写历史留痕，替换为目标用户；`flw_task_operation` 记 `Action = Transfer` 与目标人 |
+| 加签 | 追加参与者（`Source = ConcurrencySign`），记 `Action = AddSign`；会签语义下需都办完才推进 |
+| 减签 | 只允许撤并加签进来的人；任务仍活动时记 `Action = ReduceSign`，被撤人任务行归档为 `Terminated` |
 | 跳转 | 当前节点任务归档为 `Jump`，直接从 `targetNodeKey` 继续 |
+| 评论 | 写 `flw_task_operation`（`Action = Comment`），不再塞进实例变量，避免被变量整列写回冲掉 |
 | 子流程 | 父实例挂 `Trigger` 任务；子流程实例通过后自动唤醒父实例继续 |
-| 触发器回调 | 外部调 `CompleteTriggerAsync` 后继续 `childNode` |
+| 触发器回调 | 外部调 `CompleteTriggerAsync` 后继续 `childNode`；`triggerType` / `delayTime` 仅建模，不自动调度 |
 
 ### 状态枚举
 
@@ -428,7 +503,7 @@ StartAsync
 
 实例状态（`FlwInstanceState`）：`Running 0` / `Approved 1` / `Rejected 2` / `Revoked 3` / `Timeout 4` / `Terminated 5`
 
-任务动作（`FlwTaskAction`）：`Agree` / `Reject` / `Revoke` / `Transfer` / `AddSign` / `ReduceSign` / `Jump` / `AutoComplete`
+任务动作（`FlwTaskAction`）：`Agree 0` / `Reject 1` / `Revoke 2` / `Transfer 3` / `AddSign 4` / `ReduceSign 5` / `Jump 6` / `AutoComplete 7` / `Comment 8`
 
 ## 超时提醒与超时处理
 
@@ -591,7 +666,7 @@ services.Replace<IFlwTaskNotifier, MyWeComNotifier>(ServiceLifetime.Scoped);
 
 ### 数据源
 
-组件不自己创建 `IFreeSql`，全部走 `IRepository<T, long>`，连接由 `Findx:FreeSql` 决定。8 张表的归属由 `Findx:Workflow:DataSource` 决定，模块启动时写入实体的 `EntityExtension.DataSource`（实体类上不写死，换库只改配置）：
+组件不自己创建 `IFreeSql`，全部走 `IRepository<T, long>`，连接由 `Findx:FreeSql` 决定。9 张表的归属由 `Findx:Workflow:DataSource` 决定，模块启动时写入实体的 `EntityExtension.DataSource`（实体类上不写死，换库只改配置）：
 
 ```jsonc
 {
@@ -620,7 +695,7 @@ services.Replace<IFlwTaskNotifier, MyWeComNotifier>(ServiceLifetime.Scoped);
 
 ### 主键
 
-8 张表的 `Id` 是 `long`，一律由 `IKeyGenerator<long>`（雪花）生成，**表结构不带 `AUTO_INCREMENT`**：
+9 张表的 `Id` 是 `long`，一律由 `IKeyGenerator<long>`（雪花）生成，**表结构不带 `AUTO_INCREMENT`**：
 
 ```csharp
 // 引擎内部：FlwStore 注入 IKeyGenerator<long>，插入前补主键
@@ -680,7 +755,18 @@ public class PurchaseOrderFlowAdapter : IFlwBusinessAdapter
 services.AddScoped<IFlwBusinessAdapter, PurchaseOrderFlowAdapter>();   //  宿主模块 ConfigureServices
 ```
 
-流程定义上把 `businessType` 设为 `pms.order`，之后按业务类型就能找到流程、找到实例、找到待办。
+流程定义上把 `businessType` 设为 `pms.order`，之后按业务类型就能找到流程、找到实例、找到待办。`FlwBusinessAdapterRegistry`（`Engine/Business`）在首次注入时按 `BusinessType` 建索引，**同一类型注册多个实现时后注册的覆盖先注册的**，大小写不敏感。
+
+> 接口里的可选钩子（都有默认实现，按需覆盖）
+
+| 成员 | 默认行为 | 用途 |
+|---|---|---|
+| `DisplayName` | 等于 `BusinessType` | 审批管理里选择业务模块时展示的中文名 |
+| `CanStartAsync(businessId)` | `true` | 面板判断"这单现在能不能发起"，只读、不带工作单元；真正的兜底仍在 `OnBeforeStartAsync` |
+| `OnTaskCompletedAsync(ctx, task, action)` | 空实现 | 节点级钩子：每个办理人同意/拒绝后触发一次（或签自动归档、实例结束批量归档的任务不触发） |
+| `GetStartCandidatesAsync(keyword, top)` | 空列表 | 发起页"选一张单据发起"的候选来源；返回空表示只能到业务模块内发起 |
+| `GetFields()` | 空数组 | 给设计器条件分支用的字段清单（`Prop` 要与变量 key 一致） |
+| `GetVariablesAsync(businessId)` | 空字典 | 发起时把单据字段并入流程变量，供条件分支求值 |
 
 > 适配器找不到时按"无业务绑定"处理，流程照跑、不回调业务——**外挂的含义就是不注册也能用**
 
@@ -703,7 +789,7 @@ services.AddScoped<IFlwBusinessAdapter, PurchaseOrderFlowAdapter>();   //  宿�
 | 扩展点 | 执行时机 | 失败影响 | 用途 |
 |---|---|---|---|
 | `IFlwBusinessAdapter` | 引擎事务内 | 回滚整个操作 | 单据状态回写、库存冻结等强一致动作 |
-| `IFlwInstanceListener` / `IFlwTaskNotifier` | 提交后队列 | 只记日志 | 站内信、企微推送、刷新缓存 |
+| `IFlwInstanceListener` / `IFlwTaskNotifier` | 提交后队列（组件内部 `FlwPostCommitQueue`，随 `FlwSession` 生命周期） | 只记日志 | 站内信、企微推送、刷新缓存 |
 
 > 注意：宿主自建外层事务时，引擎的提交是嵌套提交，提交后队列会在引擎方法返回时执行，可能早于外层真正提交。需要严格"提交后"语义的场景请用 `IFlwBusinessAdapter` 的同步回调。
 
@@ -716,17 +802,18 @@ services.AddScoped<IFlwBusinessAdapter, PurchaseOrderFlowAdapter>();   //  宿�
 | GET | `/api/flw/component/panel?businessType=&businessId=` | 状态 + 时间轴 + 可用动作 + 我的待办 |
 | GET | `/api/flw/component/instance-panel?instanceId=` | 按实例取同一结构（待办/已办/我的申请页用，标准审批无业务锚点也能看） |
 | GET | `/api/flw/component/count` | 待办 / 已办 / 我发起 / 我收到 角标 |
-| GET | `/api/flw/component/todo?top=` | 我的待办（带业务锚点） |
-| GET | `/api/flw/component/done?top=` | 我的已办（带业务锚点 + 处理动作/意见） |
-| GET | `/api/flw/component/applied?top=` | 我发起的实例 |
-| GET | `/api/flw/component/received?top=` | 我收到的：我参与过但非我发起的实例 |
+| GET | `/api/flw/component/todo?skip=&top=&businessType=` | 我的待办（带业务锚点，`businessType` 下推到 SQL） |
+| GET | `/api/flw/component/done?skip=&top=&businessType=` | 我的已办（带业务锚点 + 处理动作/意见） |
+| GET | `/api/flw/component/applied?skip=&top=&businessType=` | 我发起的实例 |
+| GET | `/api/flw/component/received?skip=&top=&businessType=` | 我收到的：我参与过但非我发起的实例 |
 | GET | `/api/flw/component/start-page` | 发起页：统计 + 最近使用 + 按分组的流程（**排除子流程**） |
-| GET | `/api/flw/component/start-candidates?businessType=&keyword=` | 可发起的业务单据（走适配器） |
+| GET | `/api/flw/component/start-candidates?businessType=&keyword=&top=` | 可发起的业务单据（走适配器） |
 | POST | `/api/flw/component/submit` | 发起（业务审批按业务类型匹配；标准审批传 `processKey` + `formData`） |
-| POST | `/api/flw/component/action` | `approve / reject / transfer / addSign / jump` |
+| POST | `/api/flw/component/action` | `approve / reject / transfer / addSign / reduceSign / jump` |
 | POST | `/api/flw/component/revoke` | 撤销（仅发起人） |
 | POST | `/api/flw/component/urge` | 催办：给在途节点的其他审批人下发提醒，返回 `{count}` |
-| POST | `/api/flw/instance/terminate` | 强制终止（管理员/业务作废） |
+| POST | `/api/flw/component/comment` | 评论：写 `flw_task_operation`（`Action = Comment`），不进审批时间轴 |
+| POST | `/api/flw/instance/terminate` | 强制终止（管理员/业务作废），权限点由宿主补 |
 
 > 发起页要列出「可发起的业务单据」时，由适配器实现 `IFlwBusinessAdapter.GetStartCandidatesAsync`（接口带默认实现，返回空即表示该业务类型只能到业务模块内发起）。
 
@@ -735,7 +822,7 @@ services.AddScoped<IFlwBusinessAdapter, PurchaseOrderFlowAdapter>();   //  宿�
 | | 标识 | 动态表单 | 发起入口 |
 |---|---|---|---|
 | 业务审批 | `BusinessType` 有值 | 不需要，表单由业务单据页提供 | 业务单据页 / 发起页选草稿单 |
-| 标准审批 | `BusinessType` 为空 | 需要，`FormSchema` 由 EleAdminPlus `ProFormBuilder` 产出 | 发起页填表后提交 |
+| 标准审批 | `BusinessType` 为空 | 需要，`FormSchema` 由宿主前端（如 EleAdminPlus `ProFormBuilder`）产出，组件只负责下发与回传 | 发起页填表后提交 |
 
 标准审批提交时把表单数据放在 `submit.formData`，后端写进实例变量 `Variables["__form__"]`，
 随 `flw_instance.Variable` 一起落库；`panel` / `instance-panel` 用 `formData` 字段原样返回。
@@ -780,32 +867,39 @@ services.AddScoped<IFlwBusinessAdapter, PurchaseOrderFlowAdapter>();   //  宿�
 | 任务办结 | 1 次（从 `flw_instance_ext.ModelContent` 解析） |
 | 查询待办 / 已办 | 0 次（只查表） |
 
-FlowLong 官方额外提供了 `ProcessModelCache` + `FlowCache`（默认 `ConcurrentHashMap`）来避免重复解析 JSON，并支持 Redis 接管。本组件暂未做模型缓存：单个模型 JSON 约几 KB，解析开销在毫秒级，正常审批场景可接受。若出现高频审批压测瓶颈，可以接 `Findx.Caching` 做一个 `IFlwModelCache`，按 `instanceId` 缓存解析结果，并在发布新版本时失效。
+上游 FlowLong 额外提供了 `ProcessModelCache` + `FlowCache`（默认 `ConcurrentHashMap`）来避免重复解析 JSON，并支持 Redis 接管。本组件的 `FlowEngine` 不沿用这套缓存：单个模型 JSON 约几 KB，`FlwModelParser` 解析开销在毫秒级，正常审批场景可接受；解析后由 `FlwModelIndex` 建一次性节点索引，供本次执行内的 key 查找与分支判断复用。
+
+若出现高频审批压测瓶颈，可以接 `Findx.Caching` 做一个 `IFlwModelCache`，按 `processId + version` 缓存解析结果，并在发布新版本时失效（当前未做，属于已知的性能优化空间）。
 
 ## 当前边界
 
 | 项 | 状态 |
 |---|---|
-| 会签 / 或签 / 顺签 | 已实现 |
-| 并行 / 包容 / 条件 / 路由分支 | 已实现 |
-| 驳回、撤销、转办、加签、跳转 | 已实现 |
-| 子流程、触发器回调 | 已实现 |
-| 超时提醒 / 超时自动通过 / 自动拒绝 | 已实现（Job 每分钟扫描） |
+| 会签 / 或签 / 顺签 | 已实现，并有真实库端到端验证（3 人会签、2 人或签、3 人顺签） |
+| 并行 / 包容 / 条件 / 路由分支 | 已实现；条件分支与并行汇聚目前只有单测覆盖，缺真实库端到端验证 |
+| 驳回、撤销、转办、加签、减签、跳转、强制终止 | 已实现，转办/加签/减签/评论在 `flw_task_operation` 留痕 |
+| 反审核撤销 | 已实现：`RevokeFinishedByBusinessAsync`，只改实例状态、不回调适配器 |
+| 评论 / 催办 | 已实现：评论落操作记录表；催办按在途节点通知其他审批人 |
+| 子流程、触发器回调 | 已实现；`triggerType` / `delayTime` 仅建模，不会自动定时触发，需外部调 `CompleteTriggerAsync` |
+| 超时提醒 / 超时自动通过 / 自动拒绝 | 已实现（Job 每分钟扫描），但 `TimeoutEnabled` 默认 `false`，宿主不开启等于不生效 |
 | 票签权重计票 | **未实现**：`Weight` 已存储，会签判定是"全部办完"，不是按权重过半 |
 | 业务单据外挂 | 已实现：`IFlwBusinessAdapter` + `FlwBusinessAdapterRegistry`，按 `businessType` 绑定 |
-| 审批组件 | 已实现：`/api/flw/component/{panel,count,submit,action,revoke}` |
+| 审批组件 | 已实现：`panel` / `instance-panel` / `count` / `todo` / `done` / `applied` / `received` / `start-page` / `start-candidates` / `submit` / `action` / `revoke` / `urge` / `comment` |
 | 外置表单 | **部分实现**：流程级 `formSchema` 已支持下发；节点级覆盖、表单校验、表单数据落库未做（数据交给宿主） |
-| 实例级强制终止 | 已实现：`TerminateAsync` + `/api/flw/instance/terminate`；**挂起**仍未实现 |
-| 任务监听器 / 事件回调 | 已实现：`IFlwBusinessAdapter`（事务内同步）+ `IFlwInstanceListener` / `IFlwTaskNotifier`（提交后队列） |
+| 实例级乐观锁 | **未实现**：任务行有抢占保护，但实例是整列更新，并发下仍是最后写入者获胜。需先给 `flw_instance` 加 `Version` 列并校验影响行数 |
+| HTTP 权限点 | **未内置**：`/api/flw/instance/terminate` 只有 `[Authorize]`，任意登录用户可终止任意实例，宿主必须补权限 |
+| 实例编号 | `FLW + yyyyMMddHHmmssfff`，同一毫秒并发有撞号的理论风险；需要强唯一时由调用方传 `InstanceNo` |
 | 模型缓存 | **未实现**（见上节） |
 
 ## 接入检查清单
 
 1. 数据源：不配 `Findx:Workflow:DataSource` 则跟随主库；要独立标识就用 `DataSourceSharing` 别名（见上节），别直接配一个真实数据源，否则审批与单据会分成两个事务
-2. 首次启动开 `UseAutoSyncStructure`，8 张表建好后关掉，改由 DDL 脚本管理；`Id` 列是 `bigint` 非自增，主键由 `IKeyGenerator<long>` 生成
+2. 首次启动开 `UseAutoSyncStructure`，9 张表建好后关掉，改由 DDL 脚本管理；`Id` 列是 `bigint` 非自增，主键由 `IKeyGenerator<long>` 生成
 3. `WorkflowCoreModule` 通过 `AddModules` 自动装配，不要手工注册控制器
-4. `[Area("flw")]` 的权限交给宿主的功能权限过滤器，路由前缀是 `/api/flw`
+4. `[Area("flw")]` 的权限交给宿主的功能权限过滤器，路由前缀是 `/api/flw`；**至少给 `instance/terminate` 补管理员权限点**
 5. 需要 `superior` 取人，实现 `IFlwActorProvider` 并 `Replace`
 6. 需要站内信/企微提醒，实现 `IFlwTaskNotifier` 并 `Replace`
 7. 要跑超时扫描：`Findx:Jobs:Enabled = true` + `Findx:Workflow:TimeoutEnabled = true`，并按业务选 `TimeoutAction`
 8. 流程定义发布前先在测试库跑一遍 `POST /api/flw/model/publish`，模式校验会把你漏配的默认分支、重复 `nodeKey`、审批人缺失直接指出来
+9. 业务审批要把单据状态回写到业务表，实现 `IFlwBusinessAdapter`；只读展示（发起页候选、设计器字段、条件变量）再补对应可选钩子
+10. 存量库升级时注意 `flw_task_operation` 是新表、`flw_task_actor.Source` 是新列，两者都要走 DDL（`docs/sql/` 下有对应脚本）

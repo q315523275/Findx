@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace Findx.Extensions.WorkflowCore;
 
 /// <summary>
-///     Findx-工作流组件模块（Flow 风格的树形节点驱动审批流）
+///     Findx-工作流组件模块（树形节点驱动审批流）
 /// </summary>
 [Description("Findx-工作流组件")]
 public class WorkflowCoreModule: StartupModule
@@ -44,7 +44,6 @@ public class WorkflowCoreModule: StartupModule
             ApplyEntityDataSource(dataSource);
 
         services.AddScoped<FlwStore>();
-        services.AddScoped<IFlowEngine, FlowEngine>();
         services.AddScoped<FlwTimeoutHandler>();
 
         //  办理人解析扩展点：宿主可注册自己的 IFlwActorProvider（如查组织架构取上级），未注册时使用默认实现
@@ -54,19 +53,34 @@ public class WorkflowCoreModule: StartupModule
         services.TryAddScoped<IFlwTaskNotifier, DefaultFlwTaskNotifier>();
         //  业务单据适配器注册表：宿主注册多个 IFlwBusinessAdapter 即可外挂多类业务单据
         services.TryAddScoped<FlwBusinessAdapterRegistry>();
-        //  审批组件聚合服务
+
+        //  引擎内部协作者：回调分发（外呼宿主）→ 节点执行（推进节点）→ 命令/查询（组成门面）
+        services.TryAddScoped<FlwCallbackDispatcher>();
+        services.TryAddScoped<FlwTaskContextLoader>();
+        services.TryAddScoped<FlwChildProcessRunner>();
+        services.TryAddScoped<NodeExecutor>();
+        services.TryAddScoped<FlwSignService>();
+        services.TryAddScoped<FlowCommandService>();
+        services.TryAddScoped<FlowQueryService>();
+        services.TryAddScoped<IFlowEngine, FlowEngine>();
+
+        //  审批组件：面板（这一单能不能办）/ 列表（我要办哪些）/ 发起页（有哪些能发）
+        services.TryAddScoped<FlwTimelineBuilder>();
+        services.TryAddScoped<FlwTaskListReader>();
+        services.TryAddScoped<FlwStartPageReader>();
         services.AddScoped<FlwPanelService>();
 
         return base.ConfigureServices(services);
     }
 
     /// <summary>
-    ///     8 张工作流表对应的实体
+    ///     工作流表对应的实体
     /// </summary>
     private static readonly Type[] EntityTypes =
     [
         typeof(FlwProcessInfo), typeof(FlwInstanceInfo), typeof(FlwExtInstanceInfo), typeof(FlwTaskInfo),
-        typeof(FlwTaskActorInfo), typeof(FlwHisInstanceInfo), typeof(FlwHisTaskInfo), typeof(FlwHisTaskActorInfo)
+        typeof(FlwTaskActorInfo), typeof(FlwHisInstanceInfo), typeof(FlwHisTaskInfo), typeof(FlwHisTaskActorInfo),
+        typeof(FlwTaskOperationInfo)
     ];
 
     /// <summary>
@@ -76,6 +90,8 @@ public class WorkflowCoreModule: StartupModule
     private static void ApplyEntityDataSource(string dataSource)
     {
         foreach (var entityType in EntityTypes)
+        {
             entityType.GetEntityExtensionAttribute().DataSource = dataSource;
+        }
     }
 }

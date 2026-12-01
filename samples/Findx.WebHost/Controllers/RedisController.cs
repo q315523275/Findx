@@ -67,7 +67,7 @@ public class RedisController : ApiControllerBase
     {
         var @lock = provider.Create(lockType);
 
-        var fetlock = await @lock.AcquireAsync("test_renew_lock", renew: true, cancellationToken: cancellationToken);
+        var fetlock = await @lock.AcquireAsync("test_renew_lock", new LockOptions { AutoRenew = true }, cancellationToken);
 
         if (!fetlock.IsLocked())
             return "未拿到锁";

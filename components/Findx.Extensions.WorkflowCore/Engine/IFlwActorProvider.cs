@@ -1,5 +1,4 @@
 using Findx.Extensions.WorkflowCore.Entity;
-using Findx.Extensions.WorkflowCore.Models;
 
 namespace Findx.Extensions.WorkflowCore.Engine;
 
@@ -16,25 +15,4 @@ public interface IFlwActorProvider
     /// <param name="cancellationToken">取消标记</param>
     /// <returns>任务参与者（ActorType 决定匹配方式：用户直配 / 角色 / 部门）</returns>
     Task<List<FlwTaskActorInfo>> ResolveAsync(FlwActorResolveContext context, CancellationToken cancellationToken = default);
-}
-
-/// <summary>
-///     办理人解析上下文
-/// </summary>
-public class FlwActorResolveContext
-{
-    /// <summary>
-    ///     流程实例
-    /// </summary>
-    public FlwInstanceInfo Instance { get; set; }
-
-    /// <summary>
-    ///     当前节点（node.Props.Assignee 为模型上配置的办理人）
-    /// </summary>
-    public FlwNodeModel Node { get; set; }
-
-    /// <summary>
-    ///     发起人
-    /// </summary>
-    public FlwCreator Creator { get; set; }
 }

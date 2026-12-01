@@ -70,6 +70,17 @@ public interface IFlowEngine
     Task AddSignAsync(long taskId, FlwCreator actor, List<FlwActorModel> actors, CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     减签：从当前任务移除尚未办理的参与者
+    ///     <para>只能移除活动任务上的参与者，顺签排队人员不在参与者表中，无法减签</para>
+    /// </summary>
+    /// <param name="taskId">任务ID</param>
+    /// <param name="actor">操作人（必须是任务当前参与者）</param>
+    /// <param name="actorIds">要移除的参与者ID集合</param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task ReduceSignAsync(long taskId, FlwCreator actor, List<string> actorIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     跳转（任意节点跳转到目标节点）
     /// </summary>
     /// <param name="taskId"></param>
@@ -119,7 +130,8 @@ public interface IFlowEngine
     /// <param name="skip">跳过的条数（分页偏移）</param>
     /// <param name="top">本页条数</param>
     /// <param name="cancellationToken">取消令牌</param>
-    Task<List<FlwTaskInfo>> GetTodoTasksAsync(FlwCreator actor, int skip = 0, int top = 100, CancellationToken cancellationToken = default);
+    /// <param name="businessType">业务类型过滤（下推到 SQL，保证分页正确），为空表示全部</param>
+    Task<List<FlwTaskInfo>> GetTodoTasksAsync(FlwCreator actor, int skip = 0, int top = 100, CancellationToken cancellationToken = default, string businessType = null);
 
     /// <summary>
     ///     已办任务
@@ -128,7 +140,8 @@ public interface IFlowEngine
     /// <param name="skip">跳过的条数（分页偏移）</param>
     /// <param name="top">本页条数</param>
     /// <param name="cancellationToken">取消令牌</param>
-    Task<List<FlwHisTaskInfo>> GetDoneTasksAsync(FlwCreator actor, int skip = 0, int top = 100, CancellationToken cancellationToken = default);
+    /// <param name="businessType">业务类型过滤（下推到 SQL，保证分页正确），为空表示全部</param>
+    Task<List<FlwHisTaskInfo>> GetDoneTasksAsync(FlwCreator actor, int skip = 0, int top = 100, CancellationToken cancellationToken = default, string businessType = null);
 
     /// <summary>
     ///     获取实例
@@ -147,23 +160,3 @@ public interface IFlowEngine
     Task<FlwInstanceDetail> GetInstanceDetailAsync(long instanceId, CancellationToken cancellationToken = default);
 }
 
-/// <summary>
-///     实例详情
-/// </summary>
-public class FlwInstanceDetail
-{
-    /// <summary>
-    ///     活动实例
-    /// </summary>
-    public FlwInstanceInfo Instance { get; set; }
-
-    /// <summary>
-    ///     活动任务
-    /// </summary>
-    public List<FlwTaskInfo> ActiveTasks { get; set; }
-
-    /// <summary>
-    ///     历史任务
-    /// </summary>
-    public List<FlwHisTaskInfo> HisTasks { get; set; }
-}

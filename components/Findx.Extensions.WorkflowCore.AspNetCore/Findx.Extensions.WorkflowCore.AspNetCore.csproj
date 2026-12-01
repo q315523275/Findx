@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>disable</Nullable>
+        <LangVersion>default</LangVersion>
+        <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <PackageVersion>11.1.2026.1202</PackageVersion>
+        <Description>Findx工作流 Web API 扩展模块（依赖 ASP.NET Core）</Description>
+        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Findx.Extensions.WorkflowCore\Findx.Extensions.WorkflowCore.csproj" />
+        <ProjectReference Include="..\..\framework\Findx.AspNetCore\Findx.AspNetCore.csproj" />
+    </ItemGroup>
+
+</Project>

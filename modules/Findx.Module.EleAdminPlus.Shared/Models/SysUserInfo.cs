@@ -8,7 +8,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_users")]
 [EntityExtension(DataSource = "system")]
-public class SysUserInfo : FullAuditedBase<long, long>, IDataDepartment<long>, ITenant<long>, ISoftDeletable
+public class SysUserInfo : SysEntityBase, IDataDepartment<long>, ITenant<long>, ISoftDeletable
 {
     /// <summary>
     ///     用户id

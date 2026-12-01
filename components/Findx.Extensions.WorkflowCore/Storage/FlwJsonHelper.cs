@@ -63,7 +63,7 @@ public static class FlwJsonHelper
                 //  时间字符串保持字符串形态，避免条件比较时被误转数值
                 return text;
             case JsonValueKind.Number:
-                return element.TryGetDecimal(out var number) ? number : (object)element.GetDouble();
+                return element.TryGetDecimal(out var number) ? number : element.GetDouble();
             case JsonValueKind.True:
                 return true;
             case JsonValueKind.False:

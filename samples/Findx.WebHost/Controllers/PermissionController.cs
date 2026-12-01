@@ -78,7 +78,7 @@ public class PermissionController : ApiControllerBase
     /// <param name="store"></param>
     /// <returns></returns>
     [HttpGet("authorize")]
-    [Authorize(Policy = FunctionRequirement.Policy, Roles = "admin")]
+    [Authorize(Policy = PreAuthorize.Policy, Roles = "admin")]
     public async Task<CommonResult> AuthorizePermission([FromServices] IFunctionStore<MvcFunction> store)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync());
@@ -90,7 +90,7 @@ public class PermissionController : ApiControllerBase
     /// <param name="store"></param>
     /// <returns></returns>
     [HttpGet("preAuthorize")]
-    [PreAuthorize(Policy = FunctionRequirement.Policy, Authority = "Sys:Actions")]
+    [PreAuthorize(Authority = "Sys:Actions")]
     public async Task<CommonResult> PreAuthorizePermission([FromServices] IFunctionStore<MvcFunction> store)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync());

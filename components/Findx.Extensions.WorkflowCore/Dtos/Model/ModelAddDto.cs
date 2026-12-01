@@ -29,11 +29,6 @@ public class ModelAddDto: IRequest
     public ProcessType Type { get; set; }
     
     /// <summary>
-    ///     流程版本
-    /// </summary>
-    public int Version { get; set; }
-    
-    /// <summary>
     ///     实例地址
     /// </summary>
     public string InstanceUrl { get; set; }
@@ -69,12 +64,17 @@ public class ModelAddDto: IRequest
     public int Sort { get; set; }
     
     /// <summary>
-    ///     备注说明
-    /// </summary>
-    public string Comments { get; set; }
-
-    /// <summary>
     ///     分组名称（发起审批页按分组展示）
     /// </summary>
     public string GroupName { get; set; }
+    
+    /// <summary>
+    ///     流程版本
+    /// </summary>
+    public int Version { get; set; }
+    
+    /// <summary>
+    ///     备注说明
+    /// </summary>
+    public string Comments { get; set; }
 }

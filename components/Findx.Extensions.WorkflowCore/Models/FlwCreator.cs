@@ -8,13 +8,13 @@ public class FlwCreator
     /// <summary>
     ///     Ctor
     /// </summary>
-    public FlwCreator()
-    {
-    }
+    public FlwCreator(){}
 
     /// <summary>
     ///     Ctor
     /// </summary>
+    /// <param name="id"></param>
+    /// <param name="name"></param>
     public FlwCreator(string id, string name)
     {
         Id = id;

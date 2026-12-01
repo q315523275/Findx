@@ -8,7 +8,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 /// </summary>
 [Table(Name = "sys_dictionaries")]
 [EntityExtension(DataSource = "system")]
-public class SysDictionaryInfo : FullAuditedBase<long, long>, ISort, ISoftDeletable
+public class SysDictionaryInfo : SysEntityBase, ISort, ISoftDeletable
 {
     /// <summary>
     ///     字典id

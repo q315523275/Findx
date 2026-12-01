@@ -13,7 +13,7 @@ namespace Findx.Extensions.WorkflowCore.Entity;
 [FsIndex("idx_flw_task_created", "CreatedTime,Id")]
 [FsIndex("idx_flw_task_instance", "InstanceId")]
 [Description("任务表")]
-public class FlwTaskInfo: EntityBase, ITenant
+public class FlwTaskInfo: FlowEntityBase, ITenant<long>
 {
     /// <summary>
     ///     流程实例ID
@@ -53,7 +53,7 @@ public class FlwTaskInfo: EntityBase, ITenant
     /// <summary>
     ///     任务变量 json
     /// </summary>
-    [global::FreeSql.DataAnnotations.Column(StringLength = -1)]
+    [global::FreeSql.DataAnnotations.Column(StringLength = -2)]
     public string Variable { get; set; }
 
     /// <summary>
@@ -89,5 +89,5 @@ public class FlwTaskInfo: EntityBase, ITenant
     /// <summary>
     ///     租户
     /// </summary>
-    public string TenantId { get; set; }
+    public long? TenantId { get; set; }
 }

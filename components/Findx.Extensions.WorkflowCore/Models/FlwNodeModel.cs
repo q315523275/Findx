@@ -3,7 +3,7 @@ using Findx.Extensions.WorkflowCore.Enums;
 namespace Findx.Extensions.WorkflowCore.Models;
 
 /// <summary>
-///     流程节点模型（Flow 风格 JSON 树的节点）
+///     流程节点模型（JSON树节点）
 /// </summary>
 public class FlwNodeModel
 {
@@ -57,7 +57,7 @@ public class FlwNodeModel
     /// </summary>
     public bool IsBranch()
     {
-        return Type == FlwNodeType.Condition || Type == FlwNodeType.Parallel || Type == FlwNodeType.Inclusive;
+        return Type is FlwNodeType.Condition or FlwNodeType.Parallel or FlwNodeType.Inclusive;
     }
 
     /// <summary>
@@ -65,9 +65,9 @@ public class FlwNodeModel
     /// </summary>
     public List<FlwNodeModel> GetBranchNodes()
     {
-        if (Type == FlwNodeType.Condition) return ConditionNodes ?? new List<FlwNodeModel>();
-        if (Type == FlwNodeType.Parallel || Type == FlwNodeType.Inclusive) return ParallelNodes ?? new List<FlwNodeModel>();
-        return new List<FlwNodeModel>();
+        if (Type == FlwNodeType.Condition) return ConditionNodes ?? [];
+        if (Type is FlwNodeType.Parallel or FlwNodeType.Inclusive) return ParallelNodes ?? [];
+        return [];
     }
 
     /// <summary>

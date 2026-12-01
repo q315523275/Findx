@@ -29,7 +29,7 @@ public static class Extensions
         if (executeAction == null)
             return;
 
-        var rLock = await @lock.AcquireAsync(key, span);
+        var rLock = await @lock.AcquireAsync(key, new LockOptions { LeaseTime = span });
         if (rLock.IsLocked())
         {
             try
@@ -58,7 +58,7 @@ public static class Extensions
         if (executeAction == null)
             return defaultValue;
 
-        var rLock = await @lock.AcquireAsync(key, span);
+        var rLock = await @lock.AcquireAsync(key, new LockOptions { LeaseTime = span });
         
         if (!rLock.IsLocked()) return defaultValue;
         

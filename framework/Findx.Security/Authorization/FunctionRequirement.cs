@@ -8,11 +8,6 @@ namespace Findx.Security.Authorization;
 public class FunctionRequirement : IAuthorizationRequirement
 {
     /// <summary>
-    ///     授权策略名称
-    /// </summary>
-    public const string Policy = "FindxPolicy";
-
-    /// <summary>
     ///     单设备登录
     /// </summary>
     public bool SingleDeviceEnabled { set; get; }

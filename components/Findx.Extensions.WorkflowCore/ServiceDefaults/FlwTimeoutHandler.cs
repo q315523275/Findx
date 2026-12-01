@@ -1,4 +1,5 @@
 using Findx.Extensions.WorkflowCore.Engine;
+using Findx.Extensions.WorkflowCore.Entity;
 using Findx.Extensions.WorkflowCore.Enums;
 using Findx.Extensions.WorkflowCore.Models;
 using Findx.Extensions.WorkflowCore.Options;
@@ -45,69 +46,86 @@ public class FlwTimeoutHandler
 
         //  1. 临近到期提醒
         var remindTasks = await _store.QueryRemindTasksAsync(now, _options.ScanBatchSize, cancellationToken);
-        foreach (var task in remindTasks)
+        if (remindTasks.Count > 0)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            //  批量预取实例与参与者：一次扫描最多 200 条，逐条查会放大成 2N 次查询
+            var remindInstances = (await _store.GetInstancesAsync(remindTasks.Select(x => x.InstanceId).Distinct().ToList(), cancellationToken))
+                                  .ToDictionary(x => x.Id);
+            var remindActors = (await _store.GetActorsAsync(remindTasks.Select(x => x.Id).ToList(), cancellationToken))
+                               .GroupBy(x => x.TaskId)
+                               .ToDictionary(g => g.Key, g => g.ToList());
 
-            var instance = await _store.GetInstanceAsync(task.InstanceId, cancellationToken);
-            if (instance == null || instance.InstanceState != FlwInstanceState.Running) continue;
+            foreach (var task in remindTasks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
 
-            var actors = await _store.GetActorsAsync(task.Id, cancellationToken);
-            await _notifier.NotifyAsync(new FlwTaskNotifyContext { Instance = instance, Task = task, Actors = actors, Expired = false }, cancellationToken);
+                if (!remindInstances.TryGetValue(task.InstanceId, out var instance) || instance.InstanceState != FlwInstanceState.Running) continue;
 
-            await _store.UpdateRemindAsync(task, ComputeNextRemind(now, task), cancellationToken);
-            result.Reminded++;
+                var actors = remindActors.TryGetValue(task.Id, out var found) ? found : new List<FlwTaskActorInfo>();
+                await _notifier.NotifyAsync(new FlwTaskNotifyContext { Instance = instance, Task = task, Actors = actors, Expired = false }, cancellationToken);
+
+                await _store.UpdateRemindAsync(task, ComputeNextRemind(now, task), cancellationToken);
+                result.Reminded++;
+            }
         }
 
         //  2. 到期处理
         if (_options.TimeoutAction == FlwTimeoutAction.None) return result;
 
         var expiredTasks = await _store.QueryExpiredTasksAsync(now, _options.ScanBatchSize, cancellationToken);
-        foreach (var task in expiredTasks)
+        if (expiredTasks.Count > 0)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            var expiredInstances = (await _store.GetInstancesAsync(expiredTasks.Select(x => x.InstanceId).Distinct().ToList(), cancellationToken))
+                                   .ToDictionary(x => x.Id);
+            var expiredActors = (await _store.GetActorsAsync(expiredTasks.Select(x => x.Id).ToList(), cancellationToken))
+                                .GroupBy(x => x.TaskId)
+                                .ToDictionary(g => g.Key, g => g.ToList());
 
-            var instance = await _store.GetInstanceAsync(task.InstanceId, cancellationToken);
-            if (instance == null || instance.InstanceState != FlwInstanceState.Running)
+            foreach (var task in expiredTasks)
             {
-                //  实例已结束但任务残留，清掉时限避免反复扫到
-                await _store.ClearTimeoutAsync(task, cancellationToken);
-                continue;
-            }
+                cancellationToken.ThrowIfCancellationRequested();
 
-            var actors = await _store.GetActorsAsync(task.Id, cancellationToken);
-            try
-            {
-                switch (_options.TimeoutAction)
+                if (!expiredInstances.TryGetValue(task.InstanceId, out var instance) || instance.InstanceState != FlwInstanceState.Running)
                 {
-                    case FlwTimeoutAction.Remind:
-                        await _notifier.NotifyAsync(new FlwTaskNotifyContext { Instance = instance, Task = task, Actors = actors, Expired = true }, cancellationToken);
-                        break;
-
-                    case FlwTimeoutAction.AutoApprove:
-                    case FlwTimeoutAction.AutoReject:
-                        var assignee = PickAssignableActor(actors);
-                        if (assignee == null)
-                        {
-                            //  角色/部门办理人没有具体用户可代签，跳过并保留时限，等宿主 provider 或人工处理
-                            _logger.LogWarning("工作流任务[{TaskId}]超时但未找到可代签的用户办理人，跳过自动处理", task.Id);
-                            result.Skipped++;
-                            continue;
-                        }
-                        if (_options.TimeoutAction == FlwTimeoutAction.AutoApprove)
-                            await _engine.ApproveAsync(task.Id, assignee, "系统超时自动通过", null, cancellationToken);
-                        else
-                            await _engine.RejectAsync(task.Id, assignee, "系统超时自动拒绝", null, true, cancellationToken);
-                        break;
+                    //  实例已结束但任务残留，清掉时限避免反复扫到
+                    await _store.ClearTimeoutAsync(task, cancellationToken);
+                    continue;
                 }
 
-                await _store.ClearTimeoutAsync(task, cancellationToken);
-                result.TimeoutHandled++;
-            }
-            catch (FlwEngineException exception)
-            {
-                _logger.LogWarning(exception, "工作流任务[{TaskId}]超时处理失败", task.Id);
-                result.Skipped++;
+                var actors = expiredActors.TryGetValue(task.Id, out var found) ? found : new List<FlwTaskActorInfo>();
+                try
+                {
+                    switch (_options.TimeoutAction)
+                    {
+                        case FlwTimeoutAction.Remind:
+                            await _notifier.NotifyAsync(new FlwTaskNotifyContext { Instance = instance, Task = task, Actors = actors, Expired = true }, cancellationToken);
+                            break;
+
+                        case FlwTimeoutAction.AutoApprove:
+                        case FlwTimeoutAction.AutoReject:
+                            var assignee = PickAssignableActor(actors);
+                            if (assignee == null)
+                            {
+                                //  角色/部门办理人没有具体用户可代签，跳过并保留时限，等宿主 provider 或人工处理
+                                _logger.LogWarning("工作流任务[{TaskId}]超时但未找到可代签的用户办理人，跳过自动处理", task.Id);
+                                result.Skipped++;
+                                continue;
+                            }
+                            if (_options.TimeoutAction == FlwTimeoutAction.AutoApprove)
+                                await _engine.ApproveAsync(task.Id, assignee, "系统超时自动通过", null, cancellationToken);
+                            else
+                                await _engine.RejectAsync(task.Id, assignee, "系统超时自动拒绝", null, true, cancellationToken);
+                            break;
+                    }
+
+                    await _store.ClearTimeoutAsync(task, cancellationToken);
+                    result.TimeoutHandled++;
+                }
+                catch (FlwEngineException exception)
+                {
+                    _logger.LogWarning(exception, "工作流任务[{TaskId}]超时处理失败", task.Id);
+                    result.Skipped++;
+                }
             }
         }
 
@@ -135,31 +153,3 @@ public class FlwTimeoutHandler
     }
 }
 
-/// <summary>
-///     扫描结果
-/// </summary>
-public class FlwTimeoutResult
-{
-    /// <summary>
-    ///     提醒数量
-    /// </summary>
-    public int Reminded { get; set; }
-
-    /// <summary>
-    ///     超时处理数量
-    /// </summary>
-    public int TimeoutHandled { get; set; }
-
-    /// <summary>
-    ///     跳过数量（无用户办理人、处理失败）
-    /// </summary>
-    public int Skipped { get; set; }
-
-    /// <summary>
-    ///     摘要
-    /// </summary>
-    public override string ToString()
-    {
-        return $"提醒 {Reminded}，超时处理 {TimeoutHandled}，跳过 {Skipped}";
-    }
-}

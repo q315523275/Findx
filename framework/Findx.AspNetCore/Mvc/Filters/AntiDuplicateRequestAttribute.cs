@@ -55,7 +55,7 @@ public class AntiDuplicateRequestAttribute : ActionFilterAttribute
         var key = GetLockKey(context);
         var expire = TimeSpanUtility.ToTimeSpan(Interval);
 
-        var getLock = await redLock.AcquireAsync(key, expire, renew: true);
+        var getLock = await redLock.AcquireAsync(key, new LockOptions { LeaseTime = expire, AutoRenew = true });
         if (getLock.IsLocked())
         {
             try
@@ -96,7 +96,7 @@ public class AntiDuplicateRequestAttribute : ActionFilterAttribute
     private ILock GetLock(ActionContext context)
     {
         var provider = context.HttpContext.RequestServices;
-        return IsDistributed ? provider.GetRequiredService<ILock>("DistributedLock.Redis") : provider.GetRequiredService<ILock>("LocalCacheLock");
+        return IsDistributed ? provider.GetRequiredService<ILock>("DistributedLock.Redis") : provider.GetRequiredService<ILock>("LocalLock");
     }
 
     /// <summary>
@@ -125,7 +125,7 @@ public class AntiDuplicateRequestAttribute : ActionFilterAttribute
             };
         }
 
-        return Key.IsNullOrWhiteSpace() ? $"ADR:{userId}{context.HttpContext.Request.Path}" : $"ADR:{userId}{Key}";
+        return Key.IsNullOrWhiteSpace() ? $"ADR:{userId}{context.HttpContext.Request.Path}{context.HttpContext.Request.QueryString}" : $"ADR:{userId}{Key}";
     }
 }
 
