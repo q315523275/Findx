@@ -12,7 +12,6 @@ using Findx.Module.EleAdminPlus.Shared.ServiceDefaults;
 using Findx.Module.EleAdminPlus.WebAppApi.Dtos.Organization;
 using Findx.Module.EleAdminPlus.WebAppApi.Vos.Organization;
 using Findx.Security;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,8 +22,8 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/organization")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-组织"), Description("系统-组织")]
+[PreAuthorize, DisableAuditing]
 public class SysOrganizationController : CrudControllerBase<SysOrganizationInfo, OrganizationSimplifyDto, OrganizationSaveDto, OrganizationPageQueryDto, long, long>
 {
     private readonly IWorkContext _workContext;
@@ -78,6 +77,7 @@ public class SysOrganizationController : CrudControllerBase<SysOrganizationInfo,
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [DataScopeLimiter, IpAddressLimiter]
+    [Description("分页查询")]
     public override Task<CommonResult<PageResult<List<OrganizationSimplifyDto>>>> PageAsync(OrganizationPageQueryDto request, CancellationToken cancellationToken = default)
     {
         return base.PageAsync(request, cancellationToken);
@@ -90,6 +90,7 @@ public class SysOrganizationController : CrudControllerBase<SysOrganizationInfo,
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [DataScopeLimiter, IpAddressLimiter]
+    [Description("列表查询")]
     public override Task<CommonResult<List<OrganizationSimplifyDto>>> ListAsync(OrganizationPageQueryDto request, CancellationToken cancellationToken = default)
     {
         return base.ListAsync(request, cancellationToken);

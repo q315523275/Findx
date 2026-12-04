@@ -1,9 +1,11 @@
 ﻿using System.ComponentModel;
+using System.Linq;
 using System.Security.Principal;
 using Findx.DependencyInjection;
 using Findx.Extensions;
 using Findx.Modularity;
 using Findx.Security;
+using Findx.Serialization;
 using Findx.Threading;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -48,6 +50,13 @@ public class AspNetCoreModule : StartupModule
 
         //  关闭模型自动化验证,实现自控
         services.Configure<ApiBehaviorOptions>(opts => opts.SuppressModelStateInvalidFilter = true);
+
+        //  雪花 Id(long) 统一按字符串输出，避免 JS 超过 2^53 精度丢失；宿主已注册时不重复添加
+        services.Configure<JsonOptions>(options =>
+        {
+            if (!options.JsonSerializerOptions.Converters.Any(x => x is LongStringJsonConverter))
+                options.JsonSerializerOptions.Converters.Insert(0, new LongStringJsonConverter());
+        });
 
         return services;
     }

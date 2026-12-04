@@ -44,6 +44,7 @@ public class SysMenuController : CrudControllerBase<SysMenuInfo, MenuSaveDto, Me
     /// <param name="menuQueryDto"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("列表查询")]
     public override Task<CommonResult<List<SysMenuInfo>>> ListAsync(MenuQueryDto menuQueryDto, CancellationToken cancellationToken = default)
     {
         menuQueryDto.PageSize = 9999;

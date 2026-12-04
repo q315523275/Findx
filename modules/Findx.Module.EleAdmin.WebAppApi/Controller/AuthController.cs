@@ -289,12 +289,11 @@ public class AuthController : AreaApiControllerBase
         // 头像处理,覆盖模式
         
         // 服务
-        var fileStorage = GetService<IFileStorage>();
+        var fileStore = GetService<IFileStore>();
         var settingProvider = GetService<ISettingProvider>();
         var applicationContext = GetService<IApplicationContext>();
         // 图片参数处理
         var folderHost = settingProvider.GetValue<string>("Findx:Storage:Folder:Host") ?? $"//{HostUtility.ResolveHostAddress(HostUtility.ResolveHostName())}:{applicationContext.Port}";
-        var pathDir = Path.Combine("storage", "avatar");
         var fileExt = "jpeg";
         var imageBase64 = req.Avatar;
         if (req.Avatar.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
@@ -302,18 +301,35 @@ public class AuthController : AreaApiControllerBase
             fileExt = req.Avatar.Replace("data:image/", string.Empty).Split(";")[0];
             imageBase64 = req.Avatar.Replace($"data:image/{fileExt};base64,", string.Empty);
         }
-        var saveName = $"{userId}.{fileExt}"; // 文件名
-        var path = Path.Combine(pathDir, saveName);
-        var fullPath = Path.Combine(applicationContext.RootPath, path);
+        // 旧头像存储键（覆盖前先取出）
+        var oldKey = userInfo.Avatar.IsNullOrWhiteSpace()
+            ? null
+            : userInfo.Avatar.RemovePreFix(folderHost).NormalizePath().TrimStart('/');
         // 图片压缩
         var imageByte = Convert.FromBase64String(imageBase64);
-        // 物理存储
-        await fileStorage.SaveFileAsync(fullPath, imageByte, cancellationToken);
-        
+        // 物理存储：键由 IFileStore 生成
+        await using var imageStream = new MemoryStream(imageByte);
+        var stored = await fileStore.PutAsync(imageStream, new FilePutOptions { Group = "storage/avatar", Extension = "." + fileExt }, cancellationToken);
+        if (!stored.IsSuccess)
+            return CommonResult.Fail("user.avatar.error", $"头像保存失败：{stored.Error}");
+
         // 落库
-        userInfo.Avatar = Path.Combine(folderHost, path).NormalizePath();
+        userInfo.Avatar = Path.Combine(folderHost, stored.Key).NormalizePath();
         userInfo.CheckUpdateAudited<SysUserInfo, long>(principal);
         await _repo.SaveAsync(userInfo, cancellationToken);
+
+        // 删除旧头像（尽力而为）
+        if (!string.IsNullOrWhiteSpace(oldKey))
+        {
+            try
+            {
+                await fileStore.DeleteAsync(oldKey, cancellationToken);
+            }
+            catch
+            {
+                // ignored
+            }
+        }
 
         return CommonResult.Success();
     }

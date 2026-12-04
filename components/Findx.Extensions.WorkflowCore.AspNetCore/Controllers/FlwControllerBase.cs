@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Findx.AspNetCore.Mvc;
 using Findx.Extensions.WorkflowCore.Engine.Business;
 using Findx.Extensions.WorkflowCore.Models;
@@ -9,6 +10,7 @@ namespace Findx.Extensions.WorkflowCore.AspNetCore.Controllers;
 /// <summary>
 ///     工作流控制器基类
 /// </summary>
+[Description("工作流控制器基类")]
 public abstract class FlwControllerBase: AreaApiControllerBase
 {
     /// <summary>

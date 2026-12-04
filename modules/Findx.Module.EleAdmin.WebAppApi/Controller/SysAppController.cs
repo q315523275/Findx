@@ -65,6 +65,7 @@ public class SysAppController : CrudControllerBase<SysAppInfo, AppSaveDto, AppQu
     /// <param name="request"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("删除应用")]
     public override async Task<CommonResult> DeleteAsync([FromBody] List<Guid> request, CancellationToken cancellationToken = default)
     {
         Check.NotNull(request, nameof(request));

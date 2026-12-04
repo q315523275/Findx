@@ -28,6 +28,7 @@ public class DiscoveryController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("list")]
+    [Description("服务发现查询")]
     public async Task<CommonResult> DiscoveryAsync([FromServices] IDiscoveryClient client, [Required] string serviceName, CancellationToken cancellationToken)
     {
         var all = await client.GetAllEndPointsAsync(cancellationToken: cancellationToken);
@@ -44,6 +45,7 @@ public class DiscoveryController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("balancer")]
+    [Description("服务发现与负载查询")]
     public async Task<CommonResult> LoadBalancerAsync([FromServices] ILoadBalancerProvider loadBalancer, [Required] string serviceName, string loadBalancerType = "Random", CancellationToken cancellationToken = default)
     {
         var balancer = await loadBalancer.GetAsync(serviceName, loadBalancerType.To<LoadBalancerType>());

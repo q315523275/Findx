@@ -4,18 +4,40 @@ using FreeSql.DataAnnotations;
 
 namespace Findx.WebHost.Model;
 
+/// <summary>
+///     示例新闻实体
+/// </summary>
 public class TestNewsInfo : EntityBase<int>, IExtraObject, IRequest<int>, IResponse
 {
+    /// <summary>
+    ///     主键
+    /// </summary>
     [Column(IsIdentity = true, IsPrimary = true)]
     public override int Id { get; set; }
 
+    /// <summary>
+    ///     标题
+    /// </summary>
     public string Title { get; set; }
     
+    /// <summary>
+    ///     作者
+    /// </summary>
     public string Author { get; set; }
     
+    /// <summary>
+    ///     正文
+    /// </summary>
     public string Content { get; set; }
     
+    /// <summary>
+    ///     状态
+    /// </summary>
     public int Status { get; set; }
+
+    /// <summary>
+    ///     扩展属性
+    /// </summary>
     public string ExtraProperties { get; set; }
     
     /// <summary>

@@ -110,7 +110,7 @@ public static class ClaimTypes
     #region Role(角色)
 
     /// <summary>
-    ///     角色。默认：<see cref="System.Security.Claims.ClaimTypes.Role" />
+    ///     角色。默认：<c>role</c>
     /// </summary>
     public static string Role { get; set; } = "role";
 

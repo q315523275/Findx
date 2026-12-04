@@ -113,6 +113,6 @@ public class CurrentUser : ICurrentUser, ITransientDependency
     /// <returns></returns>
     public bool IsInRole(string roleName)
     {
-        return _principal?.Identity?.GetClaimValues(System.Security.Claims.ClaimTypes.Role)?.Any(c => c == roleName) ?? false;
+        return _principal?.Identity?.GetClaimValues(ClaimTypes.Role)?.Any(c => c == roleName) ?? false;
     }
 }

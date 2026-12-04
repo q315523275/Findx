@@ -15,7 +15,6 @@ using Findx.Module.EleAdminPlus.WebAppApi.Dtos.User;
 using Findx.Module.EleAdminPlus.WebAppApi.Vos.User;
 using Findx.NewId;
 using Findx.Utilities;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -27,8 +26,8 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/user")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-用户"), Description("系统-用户")]
+[PreAuthorize, DisableAuditing]
 public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyVo, UserAddDto, UserEditDto, UserPageQueryDto, long, long>
 {
     private readonly IKeyGenerator<long> _keyGenerator;
@@ -71,6 +70,7 @@ public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyVo,
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [DataScopeLimiter, IpAddressLimiter]
+    [Description("分页查询")]
     public override async Task<CommonResult<PageResult<List<UserSimplifyVo>>>> PageAsync(UserPageQueryDto request, CancellationToken cancellationToken = default)
     {
         var repo = GetRepository<SysUserInfo, long>();
@@ -95,6 +95,7 @@ public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyVo,
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [DataScopeLimiter, IpAddressLimiter]
+    [Description("列表查询")]
     public override async Task<CommonResult<List<UserSimplifyVo>>> ListAsync(UserPageQueryDto request, CancellationToken cancellationToken = new())
     {
         var repo = GetRepository<SysUserInfo, long>();
@@ -192,6 +193,7 @@ public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyVo,
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [Transactional(EntityType = typeof(SysUserInfo))]
+    [Description("新增用户")]
     public override Task<CommonResult> AddAsync(UserAddDto request, CancellationToken cancellationToken = default)
     {
         return base.AddAsync(request, cancellationToken);
@@ -236,6 +238,7 @@ public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyVo,
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [Transactional(EntityType = typeof(SysUserInfo))]
+    [Description("编辑用户")]
     public override Task<CommonResult> EditAsync(UserEditDto request, CancellationToken cancellationToken = default)
     {
         return base.EditAsync(request, cancellationToken);

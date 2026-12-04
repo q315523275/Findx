@@ -18,13 +18,14 @@ public sealed class FileUploadedEvent: IApplicationEvent, IAsync
     ///     Ctor
     /// </summary>
     /// <param name="fileInfo"></param>
-    public FileUploadedEvent(SysFileInfo fileInfo)
+    /// <param name="fileUrl">文件对外地址（由 FileUrlBuilder 现算，实体不再存快照）</param>
+    public FileUploadedEvent(SysFileInfo fileInfo, string fileUrl)
     {
         FileId = fileInfo.Id;
         FileName = fileInfo.Name;
         FileLength = fileInfo.Length;
-        FilePath = fileInfo.Path;
-        FileUrl = fileInfo.Url;
+        FileKey = fileInfo.Path;
+        FileUrl = fileUrl;
         
         FileType = fileInfo.FileType;
         FileTypeId = fileInfo.FileTypeId;
@@ -48,10 +49,10 @@ public sealed class FileUploadedEvent: IApplicationEvent, IAsync
     public string FileName { get; set; }
 
     /// <summary>
-    ///     文件路径
+    ///     文件存储键（形如 storage/default/2026/12/02/xxx.png，可直接用于 IFileStore 读写）
     /// </summary>
-    public string FilePath { get; set; }
-    
+    public string FileKey { get; set; }
+
     /// <summary>
     ///     文件大小(kb)
     /// </summary>

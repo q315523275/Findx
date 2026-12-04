@@ -50,6 +50,7 @@ public class SysDictDataController : CrudControllerBase<SysDictDataInfo, DictDat
     /// <param name="dto"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("列表查询")]
     public override async Task<CommonResult<List<SysDictDataInfo>>> ListAsync([FromQuery] DictDataQueryDto dto, CancellationToken cancellationToken = default)
     {
         dto.PageSize = 9999;

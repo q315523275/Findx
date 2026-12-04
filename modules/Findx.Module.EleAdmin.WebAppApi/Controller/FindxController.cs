@@ -145,6 +145,7 @@ public class FindxController : AreaApiControllerBase
     /// <returns></returns>
     [HttpGet("functions")]
     [DisableAuditing]
+    [Description("功能点集合")]
     public async Task<CommonResult> Functions([FromServices] IFunctionStore<MvcFunction> store)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync());
@@ -158,6 +159,7 @@ public class FindxController : AreaApiControllerBase
     /// <exception cref="Exception"></exception>
     [HttpPost("test")]
     [DisableAuditing]
+    [Description("测试异常日志")]
     public CommonResult Test([FromServices] ILogger<FindxController> logger)
     {
         try

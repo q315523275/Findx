@@ -25,19 +25,19 @@ public class SysFileController : AreaApiControllerBase
 {
     private readonly IApplicationContext _applicationContext;
     private readonly IKeyGenerator<Guid> _keyGenerator;
-    private readonly IFileStorage _fileStorage;
+    private readonly IFileStore _fileStore;
 
     /// <summary>
     /// Ctor
     /// </summary>
     /// <param name="keyGenerator"></param>
     /// <param name="applicationContext"></param>
-    /// <param name="storageFactory"></param>
-    public SysFileController(IKeyGenerator<Guid> keyGenerator, IApplicationContext applicationContext, IStorageFactory storageFactory)
+    /// <param name="fileStore"></param>
+    public SysFileController(IKeyGenerator<Guid> keyGenerator, IApplicationContext applicationContext, IFileStore fileStore)
     {
         _keyGenerator = keyGenerator;
         _applicationContext = applicationContext;
-        _fileStorage = storageFactory.Create(FileStorageType.Folder.ToString());
+        _fileStore = fileStore;
     }
 
     /// <summary>
@@ -48,6 +48,7 @@ public class SysFileController : AreaApiControllerBase
     /// <returns></returns>
     [HttpPost("uploadFile")]
     [DisableAuditing]
+    [Description("文件上传")]
     public async Task<CommonResult> UploadFileAsync([FromForm] UploadFileDto uploadFileDto, CancellationToken cancellationToken)
     {
         // 组合获取文件对象
@@ -60,21 +61,23 @@ public class SysFileController : AreaApiControllerBase
         // 文件大小检查
         if (uploadFileDto.File.Length > 1024 * 1024 * 50)
             return CommonResult.Fail("4401", "选择的文件已超过5M限制!");
-        // 组装目录及文件名
-        var date = DateTime.Now;
+        // 组装写入参数（存储键由 IFileStore 统一生成，调用方不参与路径拼接）
         var name = uploadFileDto.File.FileName;
         var size = uploadFileDto.File.Length;
-        var pathDir = Path.Combine("storage", "default", date.ToString("yyyy"), date.ToString("MM"), date.ToString("dd"));
+        var extension = Path.GetExtension(name);
         var id = _keyGenerator.Create();
-        var saveName = $"{id.ToString().Replace("-", "")}{Path.GetExtension(name)}"; // 文件名
-        var path = Path.Combine(pathDir, saveName);
-        var fileInfo = new FileSystemInfo(path, size, name, id.ToString()) { SaveName = saveName };
-        // 文件全路径
-        var fullPath = Path.Combine(_applicationContext.RootPath, fileInfo.Path.SafeString());
+        var options = new FilePutOptions { Group = "storage/default", Extension = extension, PublicName = name };
+
+        FileSystemInfo fileInfo;
         // 压缩保存
         await using (var fileStream = uploadFileDto.File.OpenReadStream())
         {
-            await _fileStorage.SaveFileAsync(fullPath, fileStream, cancellationToken); // 内部 Path.Combine 组合
+            var stored = await _fileStore.PutAsync(fileStream, options, cancellationToken);
+            if (!stored.IsSuccess)
+                return CommonResult.Fail("storage.put.error", $"文件保存失败：{stored.Error}");
+
+            fileInfo = new FileSystemInfo(stored.Key, stored.Size, name, id.ToString()) { SaveName = Path.GetFileName(stored.Key) };
+
             // 替换域名
             fileInfo.Url = Path.Combine(_applicationContext.Uris, fileInfo.Path.SafeString()).NormalizePath();
         }

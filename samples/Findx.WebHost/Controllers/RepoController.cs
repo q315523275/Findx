@@ -28,6 +28,7 @@ public class RepoController : ApiControllerBase
     /// <param name="keyGenerator"></param>
     /// <returns></returns>
     [HttpGet("test")]
+    [Description("仓储操作")]
     public async Task<Guid> RepoAsync([FromServices] IKeyGenerator<Guid> keyGenerator)
     {
         var repo1 = GetRepository<TestNewsInfo, int>();
@@ -50,6 +51,7 @@ public class RepoController : ApiControllerBase
     /// <param name="keyGenerator"></param>
     /// <returns></returns>
     [HttpGet("uow")]
+    [Description("工作单元仓储")]
     public async Task<Guid> UnitOfWorkAsync([FromServices] IKeyGenerator<Guid> keyGenerator)
     {
         await using (var scope = ServiceLocator.CreateAsyncScope())
@@ -83,6 +85,7 @@ public class RepoController : ApiControllerBase
     /// <returns></returns>
     [HttpGet("auditing")]
     [AuditOperation]
+    [Description("工作单元仓储与审计")]
     public async Task<Guid> UpdateAsync([FromServices] IKeyGenerator<Guid> keyGenerator)
     {
         await using (var scope = ServiceLocator.CreateAsyncScope())
@@ -116,6 +119,7 @@ public class RepoController : ApiControllerBase
     /// <returns></returns>
     [HttpGet("dic")]
     [DisableAuditing]
+    [Description("工作单元字典操作")]
     public async Task<Guid> DicAsync([FromServices] IKeyGenerator<Guid> keyGenerator)
     {
         await using (var scope = ServiceLocator.CreateAsyncScope())
@@ -144,6 +148,7 @@ public class RepoController : ApiControllerBase
     /// <param name="req"></param>
     /// <returns></returns>
     [HttpPost("filter")]
+    [Description("高级查询")]
     public CommonResult Filter([FromBody] FilterGroup req)
     {
         return CommonResult.Success();

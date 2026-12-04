@@ -23,9 +23,14 @@ public class FileSimplifyDto: IResponse
     public string Path { get; set; }
     
     /// <summary>
-    ///     文件大小(kb)
+    ///     文件大小(kb，向下取整，小于 1KB 为 0)
     /// </summary>
     public long Length { get; set; }
+
+    /// <summary>
+    ///     文件大小(字节)，前端按 B/KB/MB/GB 展示，避免 1KB 以下显示 0KB
+    /// </summary>
+    public long Size { get; set; }
     
     /// <summary>
     ///     文件网址

@@ -52,6 +52,10 @@ public sealed class ImageProcessor : IImageProcessor
         
         if (!CanResize(imageFormat?.DefaultMimeType))
             throw new FindxException("Unsupported", "图片格式不支持");
+
+        //  原图不大于目标尺寸时不缩放：把小图"放大"再重编码只会白烧 CPU，还会把文件撑大
+        if (CanSkipResize(originalImage.Width, originalImage.Height, imageResizeDto))
+            return imageByte;
         
         if (ResizeModeMap.TryGetValue(imageResizeDto.Mode, out var resizeMode))
         {
@@ -74,12 +78,20 @@ public sealed class ImageProcessor : IImageProcessor
     /// <returns></returns>
     public async Task<Stream> ResizeAsync(Stream imageStream, ImageResizeDto imageResizeDto, CancellationToken cancellationToken = default)
     {
-        using var originalImage = await Image.LoadAsync(imageStream, cancellationToken);
-        
+        //  先留一份原始字节：无需缩放时直接返回，避免"小图放大 + 重编码"
+        using var buffer = new MemoryStream();
+        await imageStream.CopyToAsync(buffer, cancellationToken);
+        var imageBytes = buffer.ToArray();
+
+        using var originalImage = Image.Load(imageBytes);
+
         var imageFormat = originalImage.Metadata.DecodedImageFormat;
         
         if (!CanResize(imageFormat?.DefaultMimeType))
             throw new FindxException("Unsupported", "图片格式不支持");
+
+        if (CanSkipResize(originalImage.Width, originalImage.Height, imageResizeDto))
+            return new MemoryStream(imageBytes, false);
 
         if (ResizeModeMap.TryGetValue(imageResizeDto.Mode, out var resizeMode))
         {
@@ -117,6 +129,23 @@ public sealed class ImageProcessor : IImageProcessor
         { ImageResizeMode.Pad, ResizeMode.Pad }
     };
     
+    /// <summary>
+    ///     目标尺寸不小于原图时无需缩放（仅对等比/限制类模式生效，裁剪与填充类模式仍需执行）
+    /// </summary>
+    /// <param name="width">原图宽</param>
+    /// <param name="height">原图高</param>
+    /// <param name="imageResizeDto">缩放参数</param>
+    /// <returns></returns>
+    private static bool CanSkipResize(int width, int height, ImageResizeDto imageResizeDto)
+    {
+        if (imageResizeDto.Mode is not (ImageResizeMode.None or ImageResizeMode.Stretch or ImageResizeMode.Min or ImageResizeMode.Max))
+            return false;
+
+        var widthOk = imageResizeDto.Width <= 0 || width <= imageResizeDto.Width;
+        var heightOk = imageResizeDto.Height <= 0 || height <= imageResizeDto.Height;
+        return widthOk && heightOk;
+    }
+
     private static Size GetSize(ImageResizeDto imageResizeDto)
     {
         var size = new Size();

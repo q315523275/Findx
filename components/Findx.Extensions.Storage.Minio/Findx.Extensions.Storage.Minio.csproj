@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>disable</Nullable>
+        <LangVersion>default</LangVersion>
+        <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>Findx MinIO 对象存储驱动器（IFileStoreDriver 实现，配合 IFileStore 门面使用）</Description>
+        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\framework\Findx\Findx.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Minio" Version="6.0.5" />
+    </ItemGroup>
+
+</Project>

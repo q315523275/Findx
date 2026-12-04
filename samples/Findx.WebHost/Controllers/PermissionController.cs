@@ -28,6 +28,7 @@ public class PermissionController : ApiControllerBase
     /// <param name="store"></param>
     /// <returns></returns>
     [HttpGet("list")]
+    [Description("权限数据查询")]
     public async Task<CommonResult> PermissionList([FromServices] IFunctionStore<MvcFunction> store)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync());
@@ -39,6 +40,7 @@ public class PermissionController : ApiControllerBase
     /// <param name="actionProvider"></param>
     /// <returns></returns>
     [HttpGet("actions")]
+    [Description("Action集合")]
     public CommonResult ActionList([FromServices] IActionDescriptorCollectionProvider actionProvider)
     {
         var actionDesc = actionProvider.ActionDescriptors.Items.Cast<ControllerActionDescriptor>().Select(x => new
@@ -66,6 +68,7 @@ public class PermissionController : ApiControllerBase
     /// <param name="apiDescriptionsProvider"></param>
     /// <returns></returns>
     [HttpGet("actions2")]
+    [Description("ApiDescription集合")]
     public CommonResult ActionList2([FromServices] IApiDescriptionGroupCollectionProvider apiDescriptionsProvider)
     {
         var actions = apiDescriptionsProvider.ApiDescriptionGroups.Items.SelectMany(group => group.Items);
@@ -79,6 +82,7 @@ public class PermissionController : ApiControllerBase
     /// <returns></returns>
     [HttpGet("authorize")]
     [Authorize(Policy = PreAuthorize.Policy, Roles = "admin")]
+    [Description("接口权限校验")]
     public async Task<CommonResult> AuthorizePermission([FromServices] IFunctionStore<MvcFunction> store)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync());
@@ -91,6 +95,7 @@ public class PermissionController : ApiControllerBase
     /// <returns></returns>
     [HttpGet("preAuthorize")]
     [PreAuthorize(Authority = "Sys:Actions")]
+    [Description("接口权限资源校验")]
     public async Task<CommonResult> PreAuthorizePermission([FromServices] IFunctionStore<MvcFunction> store)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync());

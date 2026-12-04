@@ -54,17 +54,6 @@ public class EleAdminPlusModule : StartupModule
         if (!configuration.GetValue<bool>(EnabledConfigKey))
             return services;
 
-        //  Findx 的 [PreAuthorize(Authority)] 只带 Authority 元数据，不设置 Policy，
-        //  ASP.NET 会落到 DefaultPolicy；必须把 FunctionRequirement 加进默认策略，
-        //  否则带 token 的请求只校验“已登录”，数据库级权限不会执行。
-        services.Configure<AspNetAuthorizationOptions>(options =>
-        {
-            options.DefaultPolicy = new AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .AddRequirements(new FunctionRequirement())
-                .Build();
-        });
-
         services.Replace(ServiceDescriptor.Singleton<IFunctionStore<MvcFunction>, EleAdminPlusMvcFunctionStore>());
         services.Replace(ServiceDescriptor.Scoped<IFunctionAuthorization, EleAdminPlusFunctionAuthorization>());
         return services;

@@ -5,7 +5,6 @@ using Findx.Module.EleAdminPlus.WebAppApi.Dtos.LoginRecord;
 using Findx.Module.EleAdminPlus.Shared.Models;
 using Findx.Net.IP;
 using Findx.Setting;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,9 +15,8 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/login-record")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-登录日志"), Description("系统-登录日志")]
-[DisableAuditing]
+[PreAuthorize, DisableAuditing]
 public class LoginRecordController : QueryControllerBase<SysLoginRecordInfo, LoginRecordDto, LoginRecordPageQueryDto, long>
 {
     private readonly IIpGeolocation _ipGeolocation;
@@ -41,6 +39,7 @@ public class LoginRecordController : QueryControllerBase<SysLoginRecordInfo, Log
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("分页查询")]
     public override async Task<CommonResult<PageResult<List<LoginRecordDto>>>> PageAsync(LoginRecordPageQueryDto req, CancellationToken cancellationToken = default)
     {
         var rs = await base.PageAsync(req, cancellationToken);
@@ -54,6 +53,7 @@ public class LoginRecordController : QueryControllerBase<SysLoginRecordInfo, Log
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("列表查询")]
     public override async Task<CommonResult<List<LoginRecordDto>>> ListAsync(LoginRecordPageQueryDto req, CancellationToken cancellationToken = default)
     {
         var rs = await base.ListAsync(req, cancellationToken);

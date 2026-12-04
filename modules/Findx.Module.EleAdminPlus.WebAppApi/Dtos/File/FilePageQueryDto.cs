@@ -10,10 +10,10 @@ public class FilePageQueryDto: FileQueryDto, IPager
     /// <summary>
     ///     页码
     /// </summary>
-    public int PageNo { get; set; }
+    public int PageNo { get; set; } = 1;
     
     /// <summary>
     ///     每页数量
     /// </summary>
-    public int PageSize { get; set; }
+    public int PageSize { get; set; } = 20;
 }

@@ -114,9 +114,19 @@ public class FindxCoreModule : StartupModule
         // 用户通知（通道实现由扩展包替换，未接入时落到空实现）
         services.AddSingleton<IUserNotifier, NullUserNotifier>();
 
-        // 存储
-        services.AddSingleton<IFileStorage, FileSystemStorage>();
-        services.AddSingleton<IStorageFactory, StorageFactory>();
+        // 存储：驱动器（按 Name 解析，便于后续接入 MinIO 等引擎）+ 默认门面（唯一生成存储键的位置）
+        services.AddSingleton<IFileStoreDriver, FileSystemStoreDriver>();
+        services.AddSingleton<IFileStore>(provider =>
+        {
+            //  Findx:Storage:Default 指定默认驱动器名称（未配置时落本地目录），驱动器按 IServiceNameAware.Name 匹配
+            var defaultName = provider.GetService<IConfiguration>()?.GetValue<string>("Findx:Storage:Default") ?? nameof(FileStorageType.Folder);
+            var driver = DefaultFileStore.SelectDriver(provider.GetServices<IFileStoreDriver>(), defaultName);
+
+            if (driver == null)
+                throw new InvalidOperationException("未注册任何文件存储驱动器，请注册 IFileStoreDriver 实现后再使用 IFileStore");
+
+            return new DefaultFileStore(driver);
+        });
 
         // 线程取消通知
         services.AddSingleton<ICancellationTokenProvider, NullCancellationTokenProvider>();

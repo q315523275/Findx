@@ -432,12 +432,11 @@ public class AuthService : IAuthService, IScopeDependency
         // 头像处理,覆盖模式
         
         //  服务接口
-        var fileStorage = _serviceProvider.GetRequiredService<IFileStorage>();
+        var fileStore = _serviceProvider.GetRequiredService<IFileStore>();
         var settingProvider = _serviceProvider.GetRequiredService<ISettingProvider>();
         var applicationContext = _serviceProvider.GetRequiredService<IApplicationContext>();
         //  图片参数处理
         var folderHost = settingProvider.GetValue<string>("Findx:Storage:Folder:Host") ?? $"//{HostUtility.ResolveHostAddress(HostUtility.ResolveHostName())}:{applicationContext.Port}";
-        var pathDir = Path.Combine("storage", "avatar");
         var fileExt = "jpeg";
         var imageBase64 = request.Avatar;
         if (request.Avatar.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
@@ -445,23 +444,33 @@ public class AuthService : IAuthService, IScopeDependency
             fileExt = request.Avatar.Replace("data:image/", string.Empty).Split(";")[0];
             imageBase64 = request.Avatar.Replace($"data:image/{fileExt};base64,", string.Empty);
         }
-        var saveName = $"{_keyGenerator.Create()}.{fileExt}"; // 文件名
-        var path = Path.Combine(pathDir, saveName);
-        var fullPath = Path.Combine(applicationContext.RootPath, path);
+        //  旧头像的存储键（在覆盖 Avatar 之前取出，键不参与任何路径拼接）
+        var oldKey = userInfo.Avatar.IsNullOrWhiteSpace()
+            ? null
+            : userInfo.Avatar.RemovePreFix(folderHost).NormalizePath().TrimStart('/');
         //  图片压缩
         var imageByte = Convert.FromBase64String(imageBase64);
-        //  物理存储
-        await fileStorage.SaveFileAsync(fullPath, imageByte, cancellationToken);
-        //  删除原始头像
-        if (!string.IsNullOrWhiteSpace(userInfo.Avatar))
-        {
-            var oldPath = Path.Combine(applicationContext.RootPath, userInfo.Avatar.RemovePreFix(folderHost).NormalizePath());
-            await fileStorage.DeleteFileAsync(oldPath, cancellationToken);
-        }
+        //  物理存储：键由 IFileStore 生成
+        await using var imageStream = new MemoryStream(imageByte);
+        var stored = await fileStore.PutAsync(imageStream, new FilePutOptions { Group = "storage/avatar", Extension = "." + fileExt }, cancellationToken);
+        if (!stored.IsSuccess)
+            return CommonResult.Fail("user.avatar.error", $"头像保存失败：{stored.Error}");
         //  落库
-        userInfo.Avatar = Path.Combine(folderHost, path).NormalizePath();
+        userInfo.Avatar = Path.Combine(folderHost, stored.Key).NormalizePath();
         userInfo.CheckUpdateAudited<SysUserInfo, long>(principal);
         await _userRepo.SaveAsync(userInfo, cancellationToken);
+        //  删除原始头像（尽力而为，失败不影响头像更新）
+        if (!string.IsNullOrWhiteSpace(oldKey))
+        {
+            try
+            {
+                await fileStore.DeleteAsync(oldKey, cancellationToken);
+            }
+            catch
+            {
+                // ignored
+            }
+        }
 
         return CommonResult.Success();
     }

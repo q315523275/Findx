@@ -70,6 +70,7 @@ public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyDto
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [DataScopeLimiter, IpAddressLimiter]
+    [Description("分页查询")]
     public override async Task<CommonResult<PageResult<List<UserSimplifyDto>>>> PageAsync(UserQueryDto request, CancellationToken cancellationToken = default)
     {
         var repo = GetRepository<SysUserInfo, Guid>();
@@ -176,6 +177,7 @@ public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyDto
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [Transactional(EntityType = typeof(SysUserInfo))]
+    [Description("新增用户")]
     public override Task<CommonResult> AddAsync(UserAddDto request, CancellationToken cancellationToken = default)
     {
         return base.AddAsync(request, cancellationToken);
@@ -220,6 +222,7 @@ public class SysUserController : CrudControllerBase<SysUserInfo, UserSimplifyDto
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [Transactional(EntityType = typeof(SysUserInfo))]
+    [Description("编辑用户")]
     public override Task<CommonResult> EditAsync(UserEditDto request, CancellationToken cancellationToken = default)
     {
         return base.EditAsync(request, cancellationToken);

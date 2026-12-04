@@ -34,6 +34,7 @@ public class InstanceController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("start")]
+    [Description("发起流程")]
     public async Task<CommonResult> StartAsync([FromBody] InstanceStartDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -65,6 +66,7 @@ public class InstanceController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("revoke")]
+    [Description("撤销流程")]
     public async Task<CommonResult> RevokeAsync([FromBody] InstanceRevokeDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -79,6 +81,7 @@ public class InstanceController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("terminate")]
+    [Description("终止流程")]
     public async Task<CommonResult> TerminateAsync([FromBody] InstanceRevokeDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -93,6 +96,7 @@ public class InstanceController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("detail")]
+    [Description("实例详情")]
     public async Task<CommonResult> DetailAsync([FromQuery] long instanceId, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -107,6 +111,7 @@ public class InstanceController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("page")]
+    [Description("实例分页")]
     public async Task<CommonResult> PageAsync([FromQuery] InstancePageQueryDto req, CancellationToken cancellationToken)
     {
         var repo = GetRepository<FlwInstanceInfo, long>();

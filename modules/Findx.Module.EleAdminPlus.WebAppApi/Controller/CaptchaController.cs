@@ -14,6 +14,7 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 [Area("system")]
 [Route("api/[area]/captcha")]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-验证码"), Description("系统-验证码")]
+[DisableAuditing]
 public class CaptchaController : AreaApiControllerBase
 {
     private readonly ICaptchaService _captchaService;
@@ -36,7 +37,6 @@ public class CaptchaController : AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("/api/captcha"), Description("获取验证码图片")]
-    [DisableAuditing]
     public async Task<CommonResult> CaptchaAsync(int width = 150, int height = 50, [Range(3, 6)] int length = 4, CancellationToken cancellationToken = default)
     {
         return await _captchaService.GenerateCaptchaAsync(width, height, length, cancellationToken);

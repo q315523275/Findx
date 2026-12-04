@@ -37,19 +37,14 @@ public class SysUserFileInfo : SysEntityBase, ITenant<long>, ISoftDeletable
     public long ParentId { get; set; }
 
     /// <summary>
+    ///     文件记录Id（指向 SysFileInfo；读取元数据与生成访问地址都靠它）
+    /// </summary>
+    public long? FileId { get; set; }
+
+    /// <summary>
     ///     文件路径
     /// </summary>
     public string Path { get; set; }
-
-    /// <summary>
-    ///     文件大小
-    /// </summary>
-    public long Length { get; set; }
-
-    /// <summary>
-    ///     文件类型
-    /// </summary>
-    public string ContentType { get; set; }
 
     /// <summary>
     ///     租户ID（用于业务数据隔离）

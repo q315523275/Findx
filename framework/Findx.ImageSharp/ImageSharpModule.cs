@@ -29,6 +29,7 @@ public class ImageSharpModule : StartupModule
     public override IServiceCollection ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<IImageProcessor, ImageProcessor>();
+        services.AddSingleton<IImageMetadataReader, ImageSharpMetadataReader>();
         services.AddSingleton<IVerifyCoder, VerifyCoder>();
         services.AddSingleton<IFontFamilyProvider, FontFamilyProvider>();
 

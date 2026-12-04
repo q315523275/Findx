@@ -420,15 +420,8 @@ public class SchedulerDispatchQueue : IHostedService, IDisposable
         /// <summary>
         ///     Ctor
         /// </summary>
-        /// <param name="item"></param>
-        /// <param name="execution"></param>
-        /// <param name="worker"></param>
-        /// <param name="seq"></param>
-        /// <summary>
-        ///     Ctor
-        /// </summary>
-        /// <param name="execution"></param>
-        /// <param name="worker"></param>
+        /// <param name="execution">执行行</param>
+        /// <param name="worker">选中节点</param>
         public DispatchPlan(SchedulerExecution execution, WorkerNodeInfo worker)
         {
             Execution = execution;

@@ -1,18 +1,14 @@
 using System.ComponentModel;
 using System.Linq.Expressions;
 using Findx.AspNetCore.Mvc;
-using Findx.Common;
 using Findx.Data;
 using Findx.Expressions;
 using Findx.Extensions;
 using Findx.Module.EleAdminPlus.Shared.Models;
 using Findx.Module.EleAdminPlus.Shared.ServiceDefaults;
+using Findx.Module.EleAdminPlus.Shared.Dtos.UserFile;
+using Findx.Module.EleAdminPlus.Shared.Vos.UserFile;
 using Findx.Module.EleAdminPlus.WebAppApi.Dtos.UserFile;
-using Findx.Module.EleAdminPlus.WebAppApi.Vos.UserFile;
-using Findx.NewId;
-using Findx.Setting;
-using Findx.Utilities;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,27 +19,22 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/user-file")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-用户文件"), Description("系统-用户文件")]
+[PreAuthorize, DisableAuditing]
 public class SysUserFileController : QueryControllerBase<SysUserFileInfo, UserFileSimplifyVo, UserFilePageQueryDto, long>
 {
-    private readonly IKeyGenerator<long> _keyGenerator;
     private readonly IWorkContext _workContext;
-    private readonly string _folderHost;
+    private readonly IUserFileService _userFileService;
 
     /// <summary>
     ///     Ctor
     /// </summary>
-    /// <param name="keyGenerator"></param>
     /// <param name="workContext"></param>
-    /// <param name="applicationContext"></param>
-    /// <param name="settingProvider"></param>
-    public SysUserFileController(IKeyGenerator<long> keyGenerator, IWorkContext workContext, IApplicationContext applicationContext, ISettingProvider settingProvider)
+    /// <param name="userFileService"></param>
+    public SysUserFileController(IWorkContext workContext, IUserFileService userFileService)
     {
-        _keyGenerator = keyGenerator;
         _workContext = workContext;
-        _folderHost = settingProvider.GetValue<string>("Findx:Storage:Folder:Host")
-                      ?? $"//{HostUtility.ResolveHostAddress(HostUtility.ResolveHostName())}:{applicationContext.Port}";
+        _userFileService = userFileService;
     }
 
     /// <summary>
@@ -88,10 +79,11 @@ public class SysUserFileController : QueryControllerBase<SysUserFileInfo, UserFi
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("分页查询")]
     public override async Task<CommonResult<PageResult<List<UserFileSimplifyVo>>>> PageAsync(UserFilePageQueryDto req, CancellationToken cancellationToken = default)
     {
         var res = await base.PageAsync(req, cancellationToken);
-        FillFileUrls(res.Data?.Rows);
+        await _userFileService.FillFileRefsAsync(res.Data?.Rows, HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
         return res;
     }
 
@@ -101,10 +93,11 @@ public class SysUserFileController : QueryControllerBase<SysUserFileInfo, UserFi
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("列表查询")]
     public override async Task<CommonResult<List<UserFileSimplifyVo>>> ListAsync(UserFilePageQueryDto req, CancellationToken cancellationToken = default)
     {
         var res = await base.ListAsync(req, cancellationToken);
-        FillFileUrls(res.Data);
+        await _userFileService.FillFileRefsAsync(res.Data, HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
         return res;
     }
 
@@ -114,42 +107,10 @@ public class SysUserFileController : QueryControllerBase<SysUserFileInfo, UserFi
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("add")]
-    [Description("新增")]
+    [HttpPost("add"), Description("新增")]
     public async Task<CommonResult> AddAsync([FromBody] UserFileSaveDto req, CancellationToken cancellationToken = default)
     {
-        Check.NotNull(req, nameof(req));
-
-        var userId = LoginUserId;
-        var parentId = req.ParentId ?? 0;
-        var repo = GetRepository<SysUserFileInfo, long>();
-
-        //  文件夹同名校验
-        if (req.IsDirectory == 1)
-        {
-            var name = req.Name;
-            if (await repo.ExistAsync(x => x.Name == name && x.ParentId == parentId && x.UserId == userId, cancellationToken))
-                return CommonResult.Fail("user.file.exists", "文件夹名称已存在");
-        }
-
-        var model = new SysUserFileInfo
-        {
-            Id = _keyGenerator.Create(),
-            UserId = userId,
-            Name = req.Name,
-            IsDirectory = req.IsDirectory,
-            ParentId = parentId,
-            Path = req.Path,
-            Length = req.Length,
-            ContentType = req.ContentType
-        };
-
-        model.CheckCreatedTime();
-        model.CheckCreationAudited<SysUserFileInfo, long>(HttpContext.User);
-        model.CheckTenant(HttpContext.User);
-
-        var res = await repo.InsertAsync(model, cancellationToken);
-        return res > 0 ? CommonResult.Success("添加成功") : CommonResult.Fail("db.add.error", "添加失败");
+        return await _userFileService.AddAsync(req, LoginUserId, HttpContext.User, cancellationToken);
     }
 
     /// <summary>
@@ -158,49 +119,10 @@ public class SysUserFileController : QueryControllerBase<SysUserFileInfo, UserFi
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPut("edit")]
-    [Description("编辑")]
+    [HttpPut("edit"), Description("编辑")]
     public async Task<CommonResult> UpdateAsync([FromBody] UserFileEditDto req, CancellationToken cancellationToken = default)
     {
-        Check.NotNull(req, nameof(req));
-
-        var userId = LoginUserId;
-        var repo = GetRepository<SysUserFileInfo, long>();
-
-        var old = await repo.GetAsync(req.Id, cancellationToken);
-        if (old == null || old.UserId != userId)
-            return CommonResult.Fail("db.edit.error", "修改失败");
-
-        var newName = req.Name.IsNullOrWhiteSpace() ? null : req.Name;
-        var newParentId = req.ParentId;
-
-        // 未提供任何可修改字段
-        if (newName == null && newParentId == null)
-            return CommonResult.Fail("db.edit.error", "修改失败");
-
-        // 文件夹同名校验
-        if (old.IsDirectory == 1)
-        {
-            var checkName = newName ?? old.Name;
-            var checkParent = newParentId ?? old.ParentId;
-            var oldId = old.Id;
-            if (await repo.ExistAsync(x => x.Name == checkName && x.ParentId == checkParent && x.UserId == userId && x.Id != oldId, cancellationToken))
-                return CommonResult.Fail("user.file.exists", "文件夹名称已存在");
-        }
-
-        var updater = _workContext.ContextUser?.Username ?? string.Empty;
-        var now = DateTime.Now;
-        var columns = new List<Expression<Func<SysUserFileInfo, bool>>>
-        {
-            x => x.LastUpdatedTime == now,
-            x => x.LastUpdaterId == userId,
-            x => x.LastUpdater == updater
-        };
-        if (newName != null) columns.Add(x => x.Name == newName);
-        if (newParentId != null) columns.Add(x => x.ParentId == newParentId.Value);
-
-        var res = await repo.UpdateColumnsAsync(columns, x => x.Id == req.Id && x.UserId == userId, cancellationToken);
-        return res > 0 ? CommonResult.Success("修改成功") : CommonResult.Fail("db.edit.error", "修改失败");
+        return await _userFileService.UpdateAsync(req, LoginUserId, cancellationToken);
     }
 
     /// <summary>
@@ -209,40 +131,9 @@ public class SysUserFileController : QueryControllerBase<SysUserFileInfo, UserFi
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("delete")]
-    [Description("删除")]
+    [HttpPost("delete"), Description("删除")]
     public async Task<CommonResult> RemoveAsync([FromBody] List<long> req, CancellationToken cancellationToken = default)
     {
-        Check.NotNull(req, nameof(req));
-
-        if (req.Count == 0)
-            return CommonResult.Fail("delete.not.count", "不存在删除数据");
-
-        var userId = LoginUserId;
-        var repo = GetRepository<SysUserFileInfo, long>();
-
-        var total = await repo.DeleteAsync(x => req.Contains(x.Id) && x.UserId == userId, cancellationToken);
-        return total > 0 ? CommonResult.Success("删除成功") : CommonResult.Fail("db.delete.error", "删除失败");
-    }
-
-    /// <summary>
-    ///     填充文件访问地址、下载地址、缩略图地址
-    /// </summary>
-    /// <param name="records"></param>
-    private void FillFileUrls(List<UserFileSimplifyVo> records)
-    {
-        if (records == null) return;
-
-        foreach (var record in records)
-        {
-            if (record.Path.IsNullOrWhiteSpace()) continue;
-
-            record.Url = Path.Combine(_folderHost, record.Path).NormalizePath();
-            record.DownloadUrl = record.Url;
-
-            var extension = Path.GetExtension(!record.Name.IsNullOrWhiteSpace() ? record.Name : record.Path);
-            if (FileUtility.IsImage(extension))
-                record.Thumbnail = record.Url;
-        }
+        return await _userFileService.RemoveAsync(req, LoginUserId, cancellationToken);
     }
 }

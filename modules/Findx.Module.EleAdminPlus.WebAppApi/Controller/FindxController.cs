@@ -23,6 +23,7 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 [Area("system")]
 [Route("api/[area]/findx")]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("Findx框架"), Description("Findx框架")]
+[PreAuthorize, DisableAuditing]
 public class FindxController : AreaApiControllerBase
 {
     /// <summary>
@@ -30,7 +31,6 @@ public class FindxController : AreaApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("metrics"), Description("系统指标")]
-    [DisableAuditing]
     public async Task<CommonResult> MetricsAsync([FromServices] IApplicationContext app, CancellationToken cancellationToken = default)
     {
         var dict = new Dictionary<string, object>
@@ -120,7 +120,6 @@ public class FindxController : AreaApiControllerBase
     /// <param name="keyGenerator"></param>
     /// <returns></returns>
     [HttpGet("modules"), Description("模块列表")]
-    [DisableAuditing]
     public CommonResult Modules([FromServices] IFindxBuilder builder, [FromServices] IKeyGenerator<long> keyGenerator)
     {
         var res = builder.Modules.Select(m => new
@@ -141,7 +140,6 @@ public class FindxController : AreaApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("functions"), Description("接口目录")]
-    [DisableAuditing]
     public async Task<CommonResult> Functions([FromServices] IFunctionStore<MvcFunction> store)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync());

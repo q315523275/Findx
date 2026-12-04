@@ -38,6 +38,7 @@
 -   Findx.RabbitMQ：RabbitMQ 队列组件，实现属性标记(队列特性)的队列消息消费方式，实现异常处理回调，自定义消息序列化器。
 -   Findx.Redis：StackExchange.Redis 组件，实现公共缓存组件，实现IRedisClient 统一操作功能，实现分布式锁功能，支持多实例操作、支持独立序序列化配置。
 -   Findx.Security：认证授权 组件，支持Jwt、Cookie认证，授权支持角色、资源标记、角色及资源同时验证，可以实现IFunctionStore接口来实现端点资源的在线管理。
+-   Findx.SkiaSharp：SkiaSharp 组件，基于 SkiaSharp 实现与 Findx.ImageSharp 等价的图片处理能力，包括尺寸、裁剪、压缩、灰度化、二值化、旋转、翻转、图片合并、绘制文本、图片水印、文字水印、验证码等，绘制文本时支持中文字形自动回退。
 -   Findx.Swagger：Swagger 组件，使用 Swagger 生成 应用的在线接口文档信息。
 -   Findx.WebApiClient：WebApiClient 组件，声明式 远端接口请求，并扩展增加服务发现、熔断、降级、超时等功能，实现配置设置优先策略。
 -   Findx.WebSocketCore：WebSocket 组件，实现自定义 WebSocket 功能，其中包括 WebSocket 客户端与服务端、客户端连接管理等等功能。
@@ -55,6 +56,7 @@
 | [Findx.AspNetCore](https://www.nuget.org/packages/Findx.AspNetCore/)                                         |[![Findx.AspNetCore](https://img.shields.io/nuget/v/Findx.AspNetCore.svg)](https://www.nuget.org/packages/Findx.AspNetCore/)|[![Findx.AspNetCore](https://img.shields.io/nuget/dt/Findx.AspNetCore.svg)](https://www.nuget.org/packages/Findx.AspNetCore/)|
 | [Findx.RabbitMQ](https://www.nuget.org/packages/Findx.RabbitMQ/)                                             |[![Findx.RabbitMQ](https://img.shields.io/nuget/v/Findx.RabbitMQ.svg)](https://www.nuget.org/packages/Findx.RabbitMQ/)|[![Findx.RabbitMQ](https://img.shields.io/nuget/dt/Findx.RabbitMQ.svg)](https://www.nuget.org/packages/Findx.RabbitMQ/)|
 | [Findx.ImageSharp](https://www.nuget.org/packages/Findx.ImageSharp/)                                         |[![Findx.ImageSharp](https://img.shields.io/nuget/v/Findx.ImageSharp.svg)](https://www.nuget.org/packages/Findx.ImageSharp/)|[![Findx.ImageSharp](https://img.shields.io/nuget/dt/Findx.ImageSharp.svg)](https://www.nuget.org/packages/Findx.ImageSharp/)|
+| [Findx.SkiaSharp](https://www.nuget.org/packages/Findx.SkiaSharp/)                                           |[![Findx.SkiaSharp](https://img.shields.io/nuget/v/Findx.SkiaSharp.svg)](https://www.nuget.org/packages/Findx.SkiaSharp/)|[![Findx.SkiaSharp](https://img.shields.io/nuget/dt/Findx.SkiaSharp.svg)](https://www.nuget.org/packages/Findx.SkiaSharp/)|
 | [Findx.FreeSql](https://www.nuget.org/packages/Findx.FreeSql/)                                               |[![Findx.FreeSql](https://img.shields.io/nuget/v/Findx.FreeSql.svg)](https://www.nuget.org/packages/Findx.FreeSql/)|[![Findx.FreeSql](https://img.shields.io/nuget/dt/Findx.FreeSql.svg)](https://www.nuget.org/packages/Findx.FreeSql/)|
 | [Findx.Swagger](https://www.nuget.org/packages/Findx.Swagger/)                                               |[![Findx.Swagger](https://img.shields.io/nuget/v/Findx.Swagger.svg)](https://www.nuget.org/packages/Findx.Swagger/)|[![Findx.Swagger](https://img.shields.io/nuget/dt/Findx.Swagger.svg)](https://www.nuget.org/packages/Findx.Swagger/)|
 | [Findx.Redis](https://www.nuget.org/packages/Findx.Redis/)                                                   |[![Findx.Redis](https://img.shields.io/nuget/v/Findx.Redis.svg)](https://www.nuget.org/packages/Findx.Redis/)|[![Findx.Redis](https://img.shields.io/nuget/dt/Findx.Redis.svg)](https://www.nuget.org/packages/Findx.Redis/)|
@@ -92,6 +94,8 @@
 | AspNetCore（过滤器、中间件、客户端 IP 解析、Crud） | [docs/Findx.AspNetCore.md](docs/Findx.AspNetCore.md) |
 | FreeSql（数据源、审计脱敏、事务、慢 SQL） | [docs/Findx.FreeSql.md](docs/Findx.FreeSql.md) |
 | Redis（客户端、集合枚举语义、分布式锁） | [docs/Findx.Redis.md](docs/Findx.Redis.md) |
+| 文件存储（IFileStore 门面 + 驱动器，MinIO 接入指南） | [docs/Findx.Storage.md](docs/Findx.Storage.md) |
+| 文件服务前端接入（PC / 移动端契约、下载与验收） | [docs/Findx.Storage.Frontend.md](docs/Findx.Storage.Frontend.md) |
 | WebSocketCore（服务端、会话、响应消息读取） | [docs/Findx.WebSocketCore.md](docs/Findx.WebSocketCore.md) |
 | 服务发现与负载均衡 | [docs/Findx.Discovery.md](docs/Findx.Discovery.md) / [docs/Findx.Discovery.Consul.md](docs/Findx.Discovery.Consul.md) |
 | 定时任务 / Cron | [docs/Cron.md](docs/Cron.md) |

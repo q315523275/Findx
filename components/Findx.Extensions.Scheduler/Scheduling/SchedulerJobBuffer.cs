@@ -212,7 +212,7 @@ public class SchedulerJobBuffer
     ///     cron 计算出的是 Local（<c>CronUtility</c> 返回 <c>LocalDateTime</c>）。直接 ToString("O")
     ///     会输出「无偏移」与「+08:00」两种形态，而 Period 参与 ExecutionKey 唯一键
     ///     （<c>{jobId}:{period}:{attempt}</c>）——同一触发点因此被当成两个周期，建出两行执行行，
-    ///     统计上表现为「行数超过任务数 × 波次」「按周期分组的波次被切碎」。
+    ///     统计上表现为「行数超过任务数 × 波次」「按周期分组的波次被切碎」。</para>
     ///     <para>归一规则：UTC 先转本地，再统一按 Unspecified 输出（数据库存的就是本地时间值），
     ///     保证同一触发点在任何来源下都只有一种字符串形态。</para>
     /// </summary>

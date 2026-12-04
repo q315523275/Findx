@@ -7,7 +7,6 @@ using Findx.Expressions;
 using Findx.Module.EleAdminPlus.Shared.Models;
 using Findx.Module.EleAdminPlus.WebAppApi.Dtos.Dictionary;
 using Findx.Module.EleAdminPlus.WebAppApi.Vos.Dictionary;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,8 +17,8 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/dictionary-data")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-字典数据"), Description("系统-字典数据")]
+[PreAuthorize, DisableAuditing]
 public class SysDictionaryDataController : CrudControllerBase<SysDictionaryDataInfo, DictionaryDataSimplifyVo, DictionaryDataSaveDto, DictionaryDataPageQueryDto, long, long>
 {
     private readonly IRepository<SysDictionaryInfo, long> _dictRepo;
@@ -60,6 +59,7 @@ public class SysDictionaryDataController : CrudControllerBase<SysDictionaryDataI
     /// <param name="req"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("分页查询")]
     public override async Task<CommonResult<PageResult<List<DictionaryDataSimplifyVo>>>> PageAsync(DictionaryDataPageQueryDto req, CancellationToken cancellationToken = default)
     {
         var rs = await base.PageAsync(req, cancellationToken);
@@ -83,6 +83,7 @@ public class SysDictionaryDataController : CrudControllerBase<SysDictionaryDataI
     /// <param name="dto"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("列表查询")]
     public override async Task<CommonResult<List<DictionaryDataSimplifyVo>>> ListAsync([FromQuery] DictionaryDataPageQueryDto dto, CancellationToken cancellationToken = default)
     {
         dto.PageSize = 10000;

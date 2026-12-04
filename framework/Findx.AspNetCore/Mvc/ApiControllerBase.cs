@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using Findx.Data;
 using Findx.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +14,7 @@ namespace Findx.AspNetCore.Mvc;
 /// </summary>
 [ApiController]
 [Route("api/[controller]/[action]")]
+[Description("WebApi控制器基类")]
 public abstract class ApiControllerBase : ControllerBase
 {
     /// <summary>

@@ -30,6 +30,7 @@ public class RabbitMqController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("publish")]
+    [Description("RabbitMQ消息推送")]
     public async Task<CommonResult> PublishAsync([FromServices] IRabbitMqPublisher publisher, [Required] string message, [Required] string exchangeName, [Required] string exchangeType, [Required] string routingKey, CancellationToken cancellationToken)
     {
         await publisher.PublishAsync(new FindxTestEvent { Message = message }, exchangeName, exchangeType, routingKey, cancellationToken: cancellationToken);

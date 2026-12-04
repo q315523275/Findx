@@ -289,7 +289,11 @@ public static class FileUtility
     /// <param name="fileExt">文件扩展名，不含“.”</param>
     public static bool IsImage(string fileExt)
     {
-        return ImageAllExt.Contains(fileExt, StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(fileExt))
+            return false;
+
+        //  调用方有的传 ".png"、有的传 "png"，统一去掉点再比较
+        return ImageAllExt.Contains(fileExt.Trim().TrimStart('.'), StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>

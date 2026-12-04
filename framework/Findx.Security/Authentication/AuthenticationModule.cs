@@ -103,10 +103,9 @@ public sealed class AuthenticationModule : WebApplicationModuleBase
 
         //  新版 JwtBearerOptions 已移除 TokenHandler 实例属性；静态关闭入站声明映射一次即可全局生效，
         //  保持 exp/nbf/iat 等原始短名，供续期中间件按短名读取与过滤
-        JwtSecurityTokenHandler.DefaultMapInboundClaims = false;
-
         builder.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, opts =>
         {
+            opts.MapInboundClaims = false;
             opts.TokenValidationParameters = new TokenValidationParameters
             {
                 //  未配置 Issuer/Audience 时不做对应校验，避免弱默认值 "findx"
@@ -147,6 +146,7 @@ public sealed class AuthenticationModule : WebApplicationModuleBase
                     return true;
                 },
                 ClockSkew = TimeSpan.FromMinutes(1), // 1分钟时钟偏移
+                RoleClaimType = "role" // 角色声明的键是 "role"
             };
             
             opts.Events = new FindxJwtBearerEvents();

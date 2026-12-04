@@ -20,6 +20,7 @@ public class DatabaseController: ApiControllerBase
     /// <param name="name"></param>
     /// <returns></returns>
     [HttpGet("tables")]
+    [Description("表信息")]
     public object Tables([FromServices] IFreeSql fsql, string name)
     {
         return fsql.DbFirst.GetTablesByDatabase(name).Select(x => new { x.Id, x.Name, x.Comment, x.Schema });
@@ -32,6 +33,7 @@ public class DatabaseController: ApiControllerBase
     /// <param name="name"></param>
     /// <returns></returns>
     [HttpGet("columns")]
+    [Description("字段信息")]
     public object Columns([FromServices] IFreeSql fsql, string name)
     {
         var table = fsql.DbFirst.GetTableByName(name);

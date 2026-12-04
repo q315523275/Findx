@@ -187,9 +187,16 @@ public static class ClaimsIdentityExtensions
     {
         Check.NotNull(identity, nameof(identity));
         if (identity is not ClaimsIdentity claimsIdentity) return [];
-        //  不知道什么原因，netcore认证组建会自动将自定义role key转换为 System.Security.Claims.ClaimTypes.Role key
-        return RolesCache.GetValue(claimsIdentity, static ci => ci.FindAll(System.Security.Claims.ClaimTypes.Role)
-                                                                  .SelectMany(m => m.Value.Split(Separator, StringSplitOptions.RemoveEmptyEntries))
-                                                                  .ToList());
+        
+        //  ASP.NET 认证中间件会把自定义角色键归一为 System.Security.Claims.ClaimTypes.Role，
+        //  因此两种键都要读，避免宿主配置不同导致角色丢失
+        return RolesCache.GetValue(claimsIdentity, static ci =>
+        {
+            var claimTypes = ClaimTypes.Role == System.Security.Claims.ClaimTypes.Role ? new[] { ClaimTypes.Role } : new[] { ClaimTypes.Role, System.Security.Claims.ClaimTypes.Role };
+            return claimTypes.SelectMany(ci.FindAll)
+                             .SelectMany(m => m.Value.Split(Separator, StringSplitOptions.RemoveEmptyEntries))
+                             .Distinct(StringComparer.Ordinal)
+                             .ToList();
+        });
     }
 }

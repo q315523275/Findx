@@ -26,6 +26,7 @@ public class CrudController : CrudControllerBase<TestNewsInfo, TestNewsInfo, Que
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [Transactional]
+    [Description("删除记录")]
     public override Task<CommonResult> DeleteAsync([MinLength(1)] List<int> request, CancellationToken cancellationToken = default)
     {
         return base.DeleteAsync(request, cancellationToken);

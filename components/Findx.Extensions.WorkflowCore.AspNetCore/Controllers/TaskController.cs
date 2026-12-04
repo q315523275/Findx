@@ -32,6 +32,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("todo")]
+    [Description("我的待办")]
     public async Task<CommonResult> TodoAsync([FromQuery] int skip = 0, [FromQuery] int top = 100, CancellationToken cancellationToken = default)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -47,6 +48,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("done")]
+    [Description("我的已办")]
     public async Task<CommonResult> DoneAsync([FromQuery] int skip = 0, [FromQuery] int top = 100, CancellationToken cancellationToken = default)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -61,6 +63,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("approve")]
+    [Description("审批同意")]
     public async Task<CommonResult> ApproveAsync([FromBody] TaskApproveDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -75,6 +78,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("reject")]
+    [Description("审批拒绝")]
     public async Task<CommonResult> RejectAsync([FromBody] TaskRejectDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -89,6 +93,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("transfer")]
+    [Description("任务转办")]
     public async Task<CommonResult> TransferAsync([FromBody] TaskTransferDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -103,6 +108,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("addSign")]
+    [Description("任务加签")]
     public async Task<CommonResult> AddSignAsync([FromBody] TaskAddSignDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -117,6 +123,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("reduceSign")]
+    [Description("任务减签")]
     public async Task<CommonResult> ReduceSignAsync([FromBody] TaskReduceSignDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();
@@ -131,6 +138,7 @@ public class TaskController: FlwControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("jump")]
+    [Description("任务跳转")]
     public async Task<CommonResult> JumpAsync([FromBody] TaskJumpDto req, CancellationToken cancellationToken)
     {
         var engine = GetRequiredService<IFlowEngine>();

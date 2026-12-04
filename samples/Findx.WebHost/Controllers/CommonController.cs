@@ -33,6 +33,7 @@ public class CommonController : ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("snowflakeId")]
+    [Description("生成雪花ID")]
     public long SnowflakeId()
     {
         return SnowflakeIdUtility.Default().NextId();
@@ -44,6 +45,7 @@ public class CommonController : ApiControllerBase
     /// <param name="creditCode"></param>
     /// <returns></returns>
     [HttpGet("verifyCreditCode")]
+    [Description("统一社会信用代码验证")]
     public string VerifyCreditCode([Required] string creditCode)
     {
         return $"{CreditCodeUtility.IsCreditCode(creditCode)}|{CreditCodeUtility.RandomCreditCode()}";
@@ -57,6 +59,7 @@ public class CommonController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("textToPdf")]
+    [Description("文本转PDF")]
     public async Task<IActionResult> TextToPdfAsync([FromServices] IPdfConverter converter, [Required] string text, CancellationToken cancellationToken)
     {
         var res = await converter.ConvertAsync(text, cancellationToken);
@@ -69,6 +72,7 @@ public class CommonController : ApiControllerBase
     /// <param name="logger"></param>
     /// <returns></returns>
     [HttpGet("log")]
+    [Description("日志记录")]
     public CommonResult Log([FromServices] ILogger<CommonController> logger)
     {
         logger.LogInformation("这是一条日志组件正常日志信息");
@@ -81,6 +85,7 @@ public class CommonController : ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("exception")]
+    [Description("异常日志")]
     public string Exception([FromServices] ILogger<CommonController> logger)
     {
         // await Task.Delay(50);
@@ -95,6 +100,7 @@ public class CommonController : ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("timeout")]
+    [Description("请求超时")]
     public async Task<string> TimeoutAsync(CancellationToken cancellationToken)
     {
         Console.WriteLine($"{DateTime.Now} - 耗时接口");
@@ -109,6 +115,7 @@ public class CommonController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("jobs")]
+    [Description("调度任务列表")]
     public async Task<object> JobsAsync([FromServices] IJobStorage storage, CancellationToken cancellationToken)
     {
         return await storage.GetJobsAsync(cancellationToken);
@@ -120,6 +127,7 @@ public class CommonController : ApiControllerBase
     /// <returns></returns>
     [HttpGet("antiDuplicateRequest")]
     [AntiDuplicateRequest(Interval = "10s", Type = LockType.Ip)]
+    [Description("防重复请求")]
     public object AntiDuplicateRequest()
     {
         var rng = new Random();
@@ -137,6 +145,7 @@ public class CommonController : ApiControllerBase
     /// <returns></returns>
     [HttpGet("privateNetworkLimiter")]
     [InternalNetworkLimiter]
+    [Description("内网访问限定")]
     public object PrivateNetworkLimiter()
     {
         var rng = new Random();
@@ -154,6 +163,7 @@ public class CommonController : ApiControllerBase
     /// <returns></returns>
     [HttpGet("rateLimit")]
     [RateLimiter(Period = "10s", Limit = 5)]
+    [Description("请求速率限定")]
     public object RateLimiter()
     {
         var rng = new Random();
@@ -172,6 +182,7 @@ public class CommonController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("cmd")]
+    [Description("命令执行")]
     public async Task<object> CmdAsync([Required] string command, CancellationToken cancellationToken)
     {
         return await ProcessX.StartAsync(command).ToTask(cancellationToken);
@@ -182,6 +193,7 @@ public class CommonController : ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("kill")]
+    [Description("进程销毁")]
     public object Kill()
     {
         RuntimeUtility.Destroy();
@@ -194,6 +206,7 @@ public class CommonController : ApiControllerBase
     /// <param name="ors"></param>
     /// <returns></returns>
     [HttpGet("toSnakeCase")]
+    [Description("转横线连接")]
     public string ToSnakeCase([Required] string ors)
     {
         return ors.ToSnakeCase();
@@ -205,6 +218,7 @@ public class CommonController : ApiControllerBase
     /// <param name="ip"></param>
     /// <returns></returns>
     [HttpGet("ping")]
+    [Description("网络Ping")]
     public bool Ping([Required] string ip)
     {
         return NetUtility.Ping(ip);
@@ -217,6 +231,7 @@ public class CommonController : ApiControllerBase
     /// <param name="ipGeolocation"></param>
     /// <returns></returns>
     [HttpGet("ipGeolocation")]
+    [Description("IP地址归属")]
     public string IpGeolocation([Required] string ip, [FromServices] IIpGeolocation ipGeolocation)
     {
         return ipGeolocation.GetLocationTextByIp(ip);

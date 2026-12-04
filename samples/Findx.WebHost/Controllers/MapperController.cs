@@ -22,6 +22,7 @@ public class MapperController: ApiControllerBase
     /// <param name="req"></param>
     /// <returns></returns>
     [HttpPost("test")]
+    [Description("实体映射")]
     public CommonResult Test([FromBody] UserDto req)
     {
         var user = new User();
@@ -30,16 +31,44 @@ public class MapperController: ApiControllerBase
     }
 }
 
+/// <summary>
+///     用户实体
+/// </summary>
 public class User
 {
+    /// <summary>
+    ///     主键
+    /// </summary>
     public Guid Id { get; set; }
+
+    /// <summary>
+    ///     名称
+    /// </summary>
     public string Name { get; set; }
+
+    /// <summary>
+    ///     生日
+    /// </summary>
     public DateTime? Birthday { get; set; }
 }
 
+/// <summary>
+///     用户入参
+/// </summary>
 public class UserDto
 {
+    /// <summary>
+    ///     主键
+    /// </summary>
     public Guid Id { get; set; }
+
+    /// <summary>
+    ///     名称
+    /// </summary>
     public string Name { get; set; }
+
+    /// <summary>
+    ///     生日
+    /// </summary>
     public DateTime? Birthday { get; set; }
 }

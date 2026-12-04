@@ -7,6 +7,7 @@ namespace Findx.Module.EleAdminPlus.Shared.Models;
 ///     文件记录信息表
 /// </summary>
 [Table(Name = "sys_file_records")]
+[Index("idx_sys_file_records_path", "Path")]
 [EntityExtension(DataSource = "system")]
 public class SysFileInfo: SysEntityBase, IDataDepartment<long>, ISoftDeletable
 {
@@ -27,24 +28,14 @@ public class SysFileInfo: SysEntityBase, IDataDepartment<long>, ISoftDeletable
     public string Path { get; set; }
     
     /// <summary>
-    ///     文件大小(kb)
+    ///     文件大小(kb，由 Size 推导，保留供旧前端与报表使用)
     /// </summary>
     public long Length { get; set; }
-    
+
     /// <summary>
-    ///     文件网址
+    ///     文件字节长度（写入存储后的实际大小，缩放/压缩后以此为准）
     /// </summary>
-    public string Url { get; set; }
-    
-    /// <summary>
-    ///     缩略图网址
-    /// </summary>
-    public string Thumbnail { get; set; }
-    
-    /// <summary>
-    ///     下载地址
-    /// </summary>
-    public string DownloadUrl { get; set; }
+    public long Size { get; set; }
     
     /// <summary>
     ///     内容类型

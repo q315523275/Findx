@@ -24,6 +24,7 @@ public class MessageController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("request")]
+    [Description("消息发送CQRS")]
     public async Task<string> MessageSend([FromServices] IMessageBroker dispatcher, CancellationToken cancellationToken)
     {
         var orderId = SnowflakeIdUtility.Default().NextId();
@@ -38,6 +39,7 @@ public class MessageController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("notify")]
+    [Description("消息通知")]
     public async Task<string> MessageNotify([FromServices] IMessageBroker context, CancellationToken cancellationToken)
     {
         await context.PublishAsync(new PayedOrderCommand(SnowflakeIdUtility.Default().NextId()), cancellationToken);

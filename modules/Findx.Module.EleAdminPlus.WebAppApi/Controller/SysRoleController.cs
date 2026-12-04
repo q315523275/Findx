@@ -9,7 +9,6 @@ using Findx.Module.EleAdminPlus.WebAppApi.Dtos.Role;
 using Findx.Module.EleAdminPlus.WebAppApi.Vos.Role;
 using Findx.NewId;
 using Findx.Security;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,8 +19,8 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/role")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-角色"), Description("系统-角色")]
+[PreAuthorize, DisableAuditing]
 public class SysRoleController : CrudControllerBase<SysRoleInfo, RoleSimplifyDto, RoleAddOrEditDto, RolePageQueryDto, long, long>
 {
     private readonly ICache _cache;

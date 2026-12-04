@@ -28,6 +28,7 @@ public class EventBusController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("publish")]
+    [Description("事件推送")]
     public async Task<string> PublishAsync([FromServices] IEventBus context, CancellationToken cancellationToken)
     {
         var command = new PayedOrderCommand(SnowflakeIdUtility.Default().NextId());
@@ -43,6 +44,7 @@ public class EventBusController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("uow-event")]
+    [Description("工作单元事件")]
     public async Task<string> UnitOfWorkEvent([FromServices] IUnitOfWorkManager uowMgr, CancellationToken cancellationToken)
     {
         var uow = await uowMgr.GetUnitOfWorkAsync(true, cancellationToken: cancellationToken);

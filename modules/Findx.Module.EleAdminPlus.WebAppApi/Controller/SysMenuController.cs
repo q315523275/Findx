@@ -5,7 +5,6 @@ using Findx.Exceptions;
 using Findx.Module.EleAdminPlus.Shared.Models;
 using Findx.Module.EleAdminPlus.WebAppApi.Dtos.Menu;
 using Findx.Module.EleAdminPlus.WebAppApi.Vos.Menu;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,8 +15,8 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/menu")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-菜单"), Description("系统-菜单")]
+[PreAuthorize, DisableAuditing]
 public class SysMenuController : CrudControllerBase<SysMenuInfo, MenuSimplifyDto, MenuAddOrEditDto, MenuPageQueryDto, long, long>
 {
     /// <summary>
@@ -26,6 +25,7 @@ public class SysMenuController : CrudControllerBase<SysMenuInfo, MenuSimplifyDto
     /// <param name="menuQueryDto"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
+    [Description("列表查询")]
     public override Task<CommonResult<List<MenuSimplifyDto>>> ListAsync(MenuPageQueryDto menuQueryDto, CancellationToken cancellationToken = default)
     {
         menuQueryDto.PageSize = 10000;

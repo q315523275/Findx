@@ -7,7 +7,6 @@ using Findx.Module.EleAdminPlus.Shared.Models;
 using Findx.Module.EleAdminPlus.WebAppApi.Dtos.Permission;
 using Findx.Module.EleAdminPlus.WebAppApi.Vos.Permission;
 using Findx.Security;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -24,8 +23,8 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 [ApiController]
 [Area("system")]
 [Route("api/[area]/function-permission")]
-[ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("System-接口权限资源")]
-[Authorize]
+[ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("System-接口权限资源"), Description("接口权限资源")]
+[PreAuthorize, DisableAuditing]
 public class FunctionPermissionController : AreaApiControllerBase
 {
     private readonly FunctionRoleMappingService _mappingService;
@@ -50,8 +49,7 @@ public class FunctionPermissionController : AreaApiControllerBase
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("resources")]
-    [Description("获取功能角色资源快照")]
+    [HttpPost("resources"), Description("获取功能角色资源快照")]
     public CommonResult<PermissionResourceVo> ResourcesAsync(CancellationToken cancellationToken)
     {
         if (!IsEnabled) return CommonResult.Fail<PermissionResourceVo>("permission.disabled", "数据库级接口权限未启用");
@@ -71,8 +69,7 @@ public class FunctionPermissionController : AreaApiControllerBase
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("refresh")]
-    [Description("刷新功能角色资源缓存")]
+    [HttpPost("refresh"), Description("刷新功能角色资源缓存")]
     public async Task<CommonResult<PermissionRefreshVo>> RefreshAsync(CancellationToken cancellationToken)
     {
         if (!IsEnabled) return CommonResult.Fail<PermissionRefreshVo>("permission.disabled", "数据库级接口权限未启用");
@@ -89,8 +86,7 @@ public class FunctionPermissionController : AreaApiControllerBase
     /// <param name="request"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("page")]
-    [Description("分页查询接口功能权限")]
+    [HttpPost("page"), Description("分页查询接口功能权限")]
     public async Task<CommonResult<PageResult<List<FunctionSimplifyVo>>>> PageAsync([FromBody] FunctionPageQueryDto request, CancellationToken cancellationToken)
     {
         if (!IsEnabled) return CommonResult.Fail<PageResult<List<FunctionSimplifyVo>>>("permission.disabled", "数据库级接口权限未启用");
@@ -115,7 +111,7 @@ public class FunctionPermissionController : AreaApiControllerBase
             .Build();
 
         var repo = GetRepository<SysFunctionInfo, long>();
-        var result = await repo.PagedAsync<FunctionSimplifyVo>(
+        var result = await repo.PagedAsync(
             pageNo,
             pageSize,
             where,
@@ -158,8 +154,7 @@ public class FunctionPermissionController : AreaApiControllerBase
     /// <param name="request"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPut("edit")]
-    [Description("更新接口功能权限")]
+    [HttpPut("edit"), Description("更新接口功能权限")]
     public async Task<CommonResult> EditAsync([FromBody] FunctionEditDto request, CancellationToken cancellationToken)
     {
         if (!IsEnabled) return CommonResult.Fail("permission.disabled", "数据库级接口权限未启用");
@@ -193,6 +188,11 @@ public class FunctionPermissionController : AreaApiControllerBase
         return CommonResult.Success("保存成功，权限缓存已刷新");
     }
 
+    /// <summary>
+    ///     获取访问类型名称
+    /// </summary>
+    /// <param name="accessType"></param>
+    /// <returns></returns>
     private static string GetAccessTypeName(FunctionAccessType accessType)
     {
         return accessType switch
@@ -206,5 +206,8 @@ public class FunctionPermissionController : AreaApiControllerBase
         };
     }
 
+    /// <summary>
+    ///     是否启用数据库级接口权限
+    /// </summary>
     private bool IsEnabled => _configuration.GetValue<bool>(EleAdminPlusModule.EnabledConfigKey);
 }

@@ -21,6 +21,7 @@ namespace Findx.AspNetCore.Mvc;
 /// <typeparam name="TVo">返回Dto</typeparam>
 /// <typeparam name="TQueryParameter">查询Dto</typeparam>
 /// <typeparam name="TKey">实体主键</typeparam>
+[Description("通用查询控制器基类")]
 public abstract class QueryControllerBase<TModel, TVo, TQueryParameter, TKey> : QueryControllerBase<TModel, TVo, TVo,
     TQueryParameter, TKey>
     where TModel : EntityBase<TKey>, new()

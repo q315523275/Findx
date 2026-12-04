@@ -75,6 +75,7 @@ public class ModelController: AreaApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("business-types")]
+    [Description("业务模块列表")]
     public CommonResult BusinessTypes()
     {
         var adapters = _adapters?.Adapters ?? [];
@@ -92,6 +93,7 @@ public class ModelController: AreaApiControllerBase
     /// </summary>
     /// <param name="businessType">业务类型标识，如 pms.order</param>
     [HttpGet("business-fields")]
+    [Description("业务条件字段")]
     public CommonResult BusinessFields([FromQuery] string businessType)
     {
         var adapter = _adapters?.Get(businessType);
@@ -106,6 +108,7 @@ public class ModelController: AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("page")]
+    [Description("模型分页")]
     public async Task<CommonResult> PageAsync([FromQuery] ModelPageQueryDto req, CancellationToken cancellationToken)
     {
         var repo = GetRepository<FlwProcessInfo, long>();
@@ -126,6 +129,7 @@ public class ModelController: AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("add")]
+    [Description("新增模型")]
     public async Task<CommonResult> AddAsync([FromBody] ModelAddDto req, CancellationToken cancellationToken)
     {
         var repo = GetRepository<FlwProcessInfo, long>();
@@ -151,6 +155,7 @@ public class ModelController: AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("edit")]
+    [Description("编辑模型")]
     public async Task<CommonResult> EditAsync([FromBody] ModelEditDto req, CancellationToken cancellationToken)
     {
         var repo = GetRepository<FlwProcessInfo, long>();
@@ -237,6 +242,7 @@ public class ModelController: AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("detail")]
+    [Description("模型详情")]
     public async Task<CommonResult> DetailAsync([FromQuery] long id, CancellationToken cancellationToken)
     {
         var repo = GetRepository<FlwProcessInfo, long>();
@@ -253,6 +259,7 @@ public class ModelController: AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("publish")]
+    [Description("发布模型")]
     public async Task<CommonResult> PublishAsync([FromQuery] long id, CancellationToken cancellationToken)
     {
         var repo = GetRepository<FlwProcessInfo, long>();
@@ -333,6 +340,7 @@ public class ModelController: AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("disable")]
+    [Description("停用模型")]
     public async Task<CommonResult> DisableAsync([FromQuery] long id, CancellationToken cancellationToken)
     {
         var repo = GetRepository<FlwProcessInfo, long>();
@@ -362,6 +370,7 @@ public class ModelController: AreaApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("delete")]
+    [Description("删除模型")]
     public async Task<CommonResult> DeleteAsync([FromBody] List<long> req, CancellationToken cancellationToken)
     {
         if (req is not { Count: > 0 }) return CommonResult.Fail("400", "请选择要删除的流程");

@@ -27,6 +27,7 @@ public class RedisController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("geo")]
+    [Description("Geo经纬度")]
     public async Task<string> Geo([FromServices] IRedisClientProvider redisClientProvider, CancellationToken cancellationToken)
     {
         var redisClient = redisClientProvider.CreateClient();
@@ -45,6 +46,7 @@ public class RedisController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("lock_verify_value")]
+    [Description("分布式锁校验")]
     public async Task<string> LockVerifyValue([FromServices] IRedisClientProvider redisClientProvider, CancellationToken cancellationToken)
     {
         var redisClient = redisClientProvider.CreateClient();
@@ -63,6 +65,7 @@ public class RedisController : ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("renewLock")]
+    [Description("分布式锁续期")]
     public async Task<string> AutoLiveLock([FromServices] ILockFactory provider, [Required] string lockType, CancellationToken cancellationToken)
     {
         var @lock = provider.Create(lockType);
@@ -90,6 +93,7 @@ public class RedisController : ApiControllerBase
     /// <param name="redisClientProvider"></param>
     /// <returns></returns>
     [HttpGet("exist")]
+    [Description("Key是否存在")]
     public async Task<string> KeyExist([FromServices] IRedisClientProvider redisClientProvider)
     {
         var redisClient = redisClientProvider.CreateClient();

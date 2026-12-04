@@ -2,67 +2,80 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using Findx.AspNetCore.Mvc;
 using Findx.Data;
-using Findx.Events;
 using Findx.Extensions;
-using Findx.Imaging;
-using Findx.Module.EleAdminPlus.Shared.Events;
 using Findx.Module.EleAdminPlus.Shared.Models;
+using Findx.Module.EleAdminPlus.Shared.ServiceDefaults;
+using Findx.Module.EleAdminPlus.ServiceDefaults;
 using Findx.Module.EleAdminPlus.WebAppApi.Dtos.File;
-using Findx.Module.EleAdminPlus.WebAppApi.Options;
+using Findx.Module.EleAdminPlus.WebAppApi.Services;
 using Findx.Module.EleAdminPlus.WebAppApi.Vos.File;
-using Findx.NewId;
-using Findx.Setting;
-using Findx.Storage;
 using Findx.Utilities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.StaticFiles;
-using FileSystemInfo = Findx.Common.FileSystemInfo;
 
 namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 
 /// <summary>
 ///     系统-文件
+///     <para>只负责端点、参数兜底与结果返回；上传、内容读取、缩略图、记录删除由服务承接</para>
 /// </summary>
 [Area("system")]
 [Route("api/[area]/file")]
-[Authorize]
 [ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-文件"), Description("系统-文件")]
-public class SysFileController: QueryControllerBase<SysFileInfo, FileSimplifyDto, FilePageQueryDto, long>
+[PreAuthorize, DisableAuditing]
+public class SysFileController : QueryControllerBase<SysFileInfo, FileSimplifyDto, FilePageQueryDto, long>
 {
-    private readonly IKeyGenerator<long> _keyGenerator;
-    private readonly IRepository<SysFileInfo, long> _repo;
-    private readonly IFileStorage _fileStorage;
-    private readonly IEventBus _eventBus;
-    private readonly IImageProcessor _imageProcessor;
-    private readonly ImageOptions _imageOptions;
-    private readonly string _folderHost;
-    private readonly int _thumbnailWidth;
-    private const string FileRoutePrefix = "api/system/file";
-    private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
+    private readonly IFileUploadService _uploadService;
+    private readonly FileContentService _contentService;
+    private readonly FileThumbnailService _thumbnailService;
+    private readonly FileRecordService _recordService;
+    private readonly FileUrlBuilder _urlBuilder;
 
     /// <summary>
     ///     Ctor
     /// </summary>
-    /// <param name="keyGenerator"></param>
-    /// <param name="applicationContext"></param>
-    /// <param name="storageFactory"></param>
-    /// <param name="repo"></param>
-    /// <param name="settingProvider"></param>
-    /// <param name="eventBus"></param>
-    /// <param name="imageProcessor"></param>
-    public SysFileController(IKeyGenerator<long> keyGenerator, IApplicationContext applicationContext, IStorageFactory storageFactory, IRepository<SysFileInfo, long> repo, ISettingProvider settingProvider, IEventBus eventBus, IImageProcessor imageProcessor)
+    /// <param name="uploadService"></param>
+    /// <param name="contentService"></param>
+    /// <param name="thumbnailService"></param>
+    /// <param name="recordService"></param>
+    /// <param name="urlBuilder"></param>
+    public SysFileController(IFileUploadService uploadService, FileContentService contentService, FileThumbnailService thumbnailService
+        , FileRecordService recordService, FileUrlBuilder urlBuilder)
     {
-        _keyGenerator = keyGenerator;
-        _repo = repo;
-        _eventBus = eventBus;
-        _imageProcessor = imageProcessor;
-        _fileStorage = storageFactory.Create(nameof(FileStorageType.Folder));
-        _folderHost = settingProvider.GetValue<string>("Findx:Storage:Folder:Host") 
-                            ?? $"//{HostUtility.ResolveHostAddress(HostUtility.ResolveHostName())}:{applicationContext.Port}";
-        _imageOptions = settingProvider.GetObject<ImageOptions>("Findx:Storage:Image");
-        _thumbnailWidth = settingProvider.GetValue<int?>("Findx:Storage:Thumbnail:Width") ?? 200;
+        _uploadService = uploadService;
+        _contentService = contentService;
+        _thumbnailService = thumbnailService;
+        _recordService = recordService;
+        _urlBuilder = urlBuilder;
+    }
+
+    /// <summary>
+    ///     分页查询（地址按记录 Id 实时构建，不返回库里的历史快照）
+    /// </summary>
+    /// <param name="req"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    [Description("分页查询")]
+    public override async Task<CommonResult<PageResult<List<FileSimplifyDto>>>> PageAsync(FilePageQueryDto req, CancellationToken cancellationToken = default)
+    {
+        var res = await base.PageAsync(req, cancellationToken);
+        FillUrls(res.Data?.Rows);
+        return res;
+    }
+
+    /// <summary>
+    ///     列表查询
+    /// </summary>
+    /// <param name="req"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    [Description("列表查询")]
+    public override async Task<CommonResult<List<FileSimplifyDto>>> ListAsync(FilePageQueryDto req, CancellationToken cancellationToken = default)
+    {
+        var res = await base.ListAsync(req, cancellationToken);
+        FillUrls(res.Data);
+        return res;
     }
 
     /// <summary>
@@ -72,75 +85,22 @@ public class SysFileController: QueryControllerBase<SysFileInfo, FileSimplifyDto
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("upload"), Description("上传")]
-    [DisableAuditing]
     public async Task<CommonResult> UploadAsync([FromForm] UploadFileDto uploadFileDto, CancellationToken cancellationToken)
     {
-        //  组合获取文件对象
-        if (uploadFileDto.File == null || uploadFileDto.File.Length < 1)
-        {
-            if (HttpContext.Request.Form.Files.Any())
-            {
-                uploadFileDto.File = HttpContext.Request.Form.Files[0];
-            }
-        }
-        
-        //  判断是否选择文件
-        if (uploadFileDto.File == null || uploadFileDto.File.Length < 1)
+        //  兼容未声明 file 字段的表单：从请求表单取第一个文件
+        var file = uploadFileDto.File;
+        if ((file == null || file.Length < 1) && HttpContext.Request.Form.Files.Any())
+            file = HttpContext.Request.Form.Files[0];
+
+        if (file == null || file.Length < 1)
             return CommonResult.Fail("4401", "请选择文件!");
-        
-        //  文件大小检查
-        if (uploadFileDto.File.Length > 1024 * 1024 * 50)
-            return CommonResult.Fail("4401", "选择的文件已超过50M限制!");
-        
-        //  组装目录及文件名
-        var date = DateTime.Now;
-        var name = uploadFileDto.File.FileName;
-        var size = uploadFileDto.File.Length;
-        var contentType = uploadFileDto.File.ContentType;
-        var pathDir = Path.Combine("storage", "default", date.ToString("yyyy"), date.ToString("MM"), date.ToString("dd"));
-        var id = _keyGenerator.Create();
-        var saveName = $"{id.ToString().Replace("-", "")}{Path.GetExtension(name)}"; // 文件名
-        var path = Path.Combine(pathDir, saveName);
-        var fileInfo = new FileSystemInfo(path, size, name, id.ToString()) { SaveName = saveName };
-        
-        //  压缩保存
-        await using (var fileStream = uploadFileDto.File.OpenReadStream())
-        {
-            //  图片则按配置缩放/压缩后保存
-            await SaveStreamAsync(fileStream, path, fileInfo.Extension, cancellationToken);
-            
-            //  替换域名
-            fileInfo.Url = Path.Combine(_folderHost, fileInfo.Path.SafeString()).NormalizePath();
-        }
 
-        var model = new SysFileInfo
-        {
-            Id = id,
-            
-            Name = fileInfo.FileName, 
-            Length = size / 1024, 
-            Path = fileInfo.Path, 
-            Url = fileInfo.Url, 
-            DownloadUrl = BuildEndpointUrl("download", fileInfo.Path),
-            Thumbnail = FileUtility.IsImage(fileInfo.Extension) ? BuildEndpointUrl("thumbnail", fileInfo.Path) : null,
-            ContentType = contentType,
-            Extension = fileInfo.Extension,
-            
-            FileType = uploadFileDto.FileType,
-            FileTypeId = uploadFileDto.FileTypeId, 
-            FileTypeName = uploadFileDto.FileTypeName
-        };
-
-        model.CheckCreationAudited<SysFileInfo, long>(HttpContext.User);
-        model.CheckOrg<SysFileInfo, long>(HttpContext.User);
-        
-        await _repo.InsertAsync(model, cancellationToken);
-
-        await _eventBus.PublishAsync(new FileUploadedEvent(model), cancellationToken);
-            
-        return CommonResult.Success(fileInfo);
+        var name = file.FileName;
+        await using var stream = file.OpenReadStream();
+        return await _uploadService.UploadAsync(stream, file.Length, name, Path.GetExtension(name), file.ContentType
+            , uploadFileDto.FileType, uploadFileDto.FileTypeId, uploadFileDto.FileTypeName, HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
     }
-    
+
     /// <summary>
     ///     上传 Base64 文件
     /// </summary>
@@ -148,7 +108,6 @@ public class SysFileController: QueryControllerBase<SysFileInfo, FileSimplifyDto
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpPost("upload/base64"), Description("上传Base64")]
-    [DisableAuditing]
     public async Task<CommonResult> UploadBase64Async([FromForm] UploadBase64Dto uploadBase64Dto, CancellationToken cancellationToken)
     {
         if (uploadBase64Dto == null || uploadBase64Dto.Base64.IsNullOrWhiteSpace())
@@ -159,7 +118,7 @@ public class SysFileController: QueryControllerBase<SysFileInfo, FileSimplifyDto
         string contentType;
         try
         {
-            var decoded = DecodeBase64(uploadBase64Dto.Base64, uploadBase64Dto.FileName);
+            var decoded = FileAccessPolicy.DecodeBase64(uploadBase64Dto.Base64, uploadBase64Dto.FileName);
             bytes = decoded.Bytes;
             extension = decoded.Extension;
             contentType = decoded.ContentType;
@@ -172,55 +131,14 @@ public class SysFileController: QueryControllerBase<SysFileInfo, FileSimplifyDto
         if (bytes.Length < 1)
             return CommonResult.Fail("4401", "请选择文件!");
 
-        if (bytes.Length > 1024 * 1024 * 50)
-            return CommonResult.Fail("4401", "选择的文件已超过50M限制!");
-
-        //  组装目录及文件名
-        var date = DateTime.Now;
         var name = !uploadBase64Dto.FileName.IsNullOrWhiteSpace() ? uploadBase64Dto.FileName : $"base64{extension}";
-        var pathDir = Path.Combine("storage", "default", date.ToString("yyyy"), date.ToString("MM"), date.ToString("dd"));
-        var id = _keyGenerator.Create();
-        var saveName = $"{id.ToString().Replace("-", "")}{extension}";
-        var path = Path.Combine(pathDir, saveName);
-        var fileInfo = new FileSystemInfo(path, bytes.Length, name, id.ToString()) { SaveName = saveName };
-
-        //  保存(图片按配置缩放/压缩)
-        await using (var ms = new MemoryStream(bytes))
-        {
-            await SaveStreamAsync(ms, path, extension, cancellationToken);
-            fileInfo.Url = Path.Combine(_folderHost, fileInfo.Path.SafeString()).NormalizePath();
-        }
-
-        var model = new SysFileInfo
-        {
-            Id = id,
-
-            Name = fileInfo.FileName,
-            Length = bytes.Length / 1024,
-            Path = fileInfo.Path,
-            Url = fileInfo.Url,
-            DownloadUrl = BuildEndpointUrl("download", fileInfo.Path),
-            Thumbnail = FileUtility.IsImage(extension) ? BuildEndpointUrl("thumbnail", fileInfo.Path) : null,
-            ContentType = contentType,
-            Extension = extension,
-
-            FileType = uploadBase64Dto.FileType,
-            FileTypeId = uploadBase64Dto.FileTypeId,
-            FileTypeName = uploadBase64Dto.FileTypeName
-        };
-
-        model.CheckCreationAudited<SysFileInfo, long>(HttpContext.User);
-        model.CheckOrg<SysFileInfo, long>(HttpContext.User);
-
-        await _repo.InsertAsync(model, cancellationToken);
-
-        await _eventBus.PublishAsync(new FileUploadedEvent(model), cancellationToken);
-
-        return CommonResult.Success(fileInfo);
+        await using var stream = new MemoryStream(bytes);
+        return await _uploadService.UploadAsync(stream, bytes.Length, name, extension, contentType
+            , uploadBase64Dto.FileType, uploadBase64Dto.FileTypeId, uploadBase64Dto.FileTypeName, HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
     }
 
     /// <summary>
-    ///     查看原文件
+    ///     预览文件（匿名，仅白名单前缀）
     /// </summary>
     /// <param name="path"></param>
     /// <param name="cancellationToken"></param>
@@ -229,24 +147,11 @@ public class SysFileController: QueryControllerBase<SysFileInfo, FileSimplifyDto
     [AllowAnonymous]
     public async Task<IActionResult> PreviewAsync(string path, CancellationToken cancellationToken = default)
     {
-        return await StreamFileAsync(path, false, cancellationToken);
+        return await _contentService.PreviewAsync(path, false, HttpContext, cancellationToken);
     }
-
+        
     /// <summary>
-    ///     下载原文件
-    /// </summary>
-    /// <param name="path"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    [HttpGet("download/{**path}"), Description("下载")]
-    [AllowAnonymous]
-    public async Task<IActionResult> DownloadAsync(string path, CancellationToken cancellationToken = default)
-    {
-        return await StreamFileAsync(path, true, cancellationToken);
-    }
-
-    /// <summary>
-    ///     查看缩略图
+    ///     查看缩略图（匿名，仅白名单前缀）
     /// </summary>
     /// <param name="path"></param>
     /// <param name="width">缩略图宽度</param>
@@ -256,197 +161,78 @@ public class SysFileController: QueryControllerBase<SysFileInfo, FileSimplifyDto
     [AllowAnonymous]
     public async Task<IActionResult> ThumbnailAsync(string path, [FromQuery] int? width, CancellationToken cancellationToken = default)
     {
-        if (path.IsNullOrWhiteSpace() || path.Contains("..")) return NotFound();
-
-        var extension = Path.GetExtension(path);
-        if (!FileUtility.IsImage(extension)) return NotFound();
-
-        await using var source = await _fileStorage.GetFileStreamAsync(path, cancellationToken);
-        if (source == null) return NotFound();
-
-        var targetWidth = width is > 0 ? width.Value : _thumbnailWidth;
-        await using var resized = await _imageProcessor.ResizeAsync(source, new ImageResizeDto(targetWidth, 0, _imageOptions.ResizeMode), cancellationToken);
-
-        using var buffer = new MemoryStream();
-        await resized.CopyToAsync(buffer, cancellationToken);
-
-        return File(buffer.ToArray(), GetContentTypeByExtension(extension));
+        return await _thumbnailService.GetAsync(path, width, HttpContext, cancellationToken);
+    }
+    
+    /// <summary>
+    ///     下载原文件（匿名，仅白名单前缀）
+    /// </summary>
+    /// <param name="path"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    [HttpGet("download/{**path}"), Description("下载")]
+    [AllowAnonymous]
+    public async Task<IActionResult> DownloadAsync(string path, CancellationToken cancellationToken = default)
+    {
+        return await _contentService.PreviewAsync(path, true, HttpContext, cancellationToken);
     }
 
     /// <summary>
-    ///     删除数据
+    ///     按记录Id读取原文件（鉴权访问，支持 ETag 条件请求与 Range 断点续传）
+    /// </summary>
+    /// <param name="id">文件记录Id</param>
+    /// <param name="download">true 作为附件下载，false 在线预览</param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    [HttpGet("{id:long}"), Description("按ID读取")]
+    public async Task<IActionResult> ReadAsync(long id, [FromQuery] bool download, CancellationToken cancellationToken = default)
+    {
+        return await _contentService.ReadByIdAsync(id, download, HttpContext, cancellationToken);
+    }
+
+    /// <summary>
+    ///     删除文件记录（并清理物理文件）
     /// </summary>
     /// <param name="request"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    [HttpPost("delete")]
-    [Description("删除")]
+    [HttpPost("delete"), Description("删除")]
     public virtual async Task<CommonResult> DeleteAsync([FromBody] [MinLength(1)] List<long> request, CancellationToken cancellationToken = default)
     {
-        var repo = GetRepository<SysFileInfo, long>();
-
-        //  先取出待删除记录的文件路径, 用于清理物理文件
-        var paths = await repo.SelectAsync(x => request.Contains(x.Id), x => x.Path, cancellationToken: cancellationToken);
-
-        var total = await repo.DeleteAsync(x => request.Contains(x.Id), cancellationToken);
-
-        //  尽力而为删除物理文件, 失败不影响删除结果
-        foreach (var path in paths)
-        {
-            if (path.IsNullOrWhiteSpace()) continue;
-            try
-            {
-                await _fileStorage.DeleteFileAsync(path, cancellationToken);
-            }
-            catch
-            {
-                // ignored
-            }
-        }
-
-        return CommonResult.Success($"共删除{total}条数据,失败{request.Count - total}条");
+        return await _recordService.DeleteAsync(request, cancellationToken);
     }
 
     /// <summary>
-    ///     流式输出文件
+    ///     详情（同样按记录 Id 实时构建地址）
     /// </summary>
-    /// <param name="path"></param>
-    /// <param name="attachment">是否作为附件下载</param>
+    /// <param name="id"></param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    private async Task<IActionResult> StreamFileAsync(string path, bool attachment, CancellationToken cancellationToken)
+    [Description("详情")]
+    public override async Task<CommonResult<FileSimplifyDto>> Detail(long id, CancellationToken cancellationToken = default)
     {
-        if (path.IsNullOrWhiteSpace() || path.Contains(".."))
-            return NotFound();
-
-        var stream = await _fileStorage.GetFileStreamAsync(path, cancellationToken);
-        if (stream == null)
-            return NotFound();
-
-        var contentType = GetContentTypeByExtension(Path.GetExtension(path));
-
-        if (!attachment)
-            return File(stream, contentType);
-
-        var fileName = Path.GetFileName(path);
-        var record = await _repo.FirstAsync(x => x.Path == path, cancellationToken);
-        if (record != null && !record.Name.IsNullOrWhiteSpace())
-            fileName = record.Name;
-
-        return File(stream, contentType, fileName);
+        var res = await base.Detail(id, cancellationToken);
+        if (res.Data != null)
+            FillUrls([res.Data]);
+        return res;
     }
 
     /// <summary>
-    ///     保存数据流到存储(图片按配置缩放/压缩)
+    ///     填充访问地址：展示地址走匿名 preview（可直接渲染），下载地址走 Id 端点，均实时构建、忽略库内快照
     /// </summary>
-    /// <param name="source"></param>
-    /// <param name="path"></param>
-    /// <param name="extension"></param>
-    /// <param name="cancellationToken"></param>
-    private async Task SaveStreamAsync(Stream source, string path, string extension, CancellationToken cancellationToken)
+    /// <param name="rows"></param>
+    private void FillUrls(List<FileSimplifyDto> rows)
     {
-        if (FileUtility.IsImage(extension) && (_imageOptions.Compress || _imageOptions.ScaleSize))
+        if (rows == null)
+            return;
+
+        var scheme = HttpContext.Request.Scheme;
+        foreach (var row in rows)
         {
-            using var handle = Pool.MemoryStream.Get(out var ms);
-
-            //  尺寸缩放
-            if (_imageOptions.ScaleSize)
-            {
-                await using var res = await _imageProcessor.ResizeAsync(source, new ImageResizeDto(_imageOptions.ScaleMaxWidth, 0, _imageOptions.ResizeMode), cancellationToken);
-                await res.CopyToAsync(ms, cancellationToken);
-                ms.Position = 0;
-            }
-
-            //  质量压缩
-            if (_imageOptions.Compress)
-            {
-                await using var res = await _imageProcessor.CompressAsync(ms.Length > 0 ? ms : source, _imageOptions.CompressQuality, cancellationToken);
-                ms.Position = 0;
-                ms.SetLength(0);
-                await res.CopyToAsync(ms, cancellationToken);
-                ms.Position = 0;
-            }
-
-            await _fileStorage.SaveFileAsync(path, ms, cancellationToken);
-        }
-        else
-        {
-            await _fileStorage.SaveFileAsync(path, source, cancellationToken);
+            row.Url = _urlBuilder.Endpoint("preview", row.Path, scheme);
+            row.DownloadUrl = _urlBuilder.Record(row.Id, true, scheme);
+            var extension = Path.GetExtension(!row.Name.IsNullOrWhiteSpace() ? row.Name : row.Path);
+            row.Thumbnail = FileUtility.IsImage(extension) ? _urlBuilder.Endpoint("thumbnail", row.Path, scheme) : null;
         }
     }
-
-    /// <summary>
-    ///     构建文件服务接口访问地址
-    /// </summary>
-    /// <param name="action"></param>
-    /// <param name="path"></param>
-    /// <returns></returns>
-    private string BuildEndpointUrl(string action, string path)
-    {
-        var relative = $"{FileRoutePrefix}/{action}/{path.SafeString()}";
-        return Path.Combine(_folderHost, relative).NormalizePath();
-    }
-
-    /// <summary>
-    ///     依据扩展名推断内容类型
-    /// </summary>
-    /// <param name="extension"></param>
-    /// <returns></returns>
-    private static string GetContentTypeByExtension(string extension)
-    {
-        if (!extension.IsNullOrWhiteSpace() && ContentTypeProvider.TryGetContentType("file" + extension, out var mediaType))
-            return mediaType;
-        return "application/octet-stream";
-    }
-
-    /// <summary>
-    ///     解析 Base64(兼容 data URI 前缀)
-    /// </summary>
-    /// <param name="base64"></param>
-    /// <param name="fileName"></param>
-    /// <returns></returns>
-    private static (byte[] Bytes, string Extension, string ContentType) DecodeBase64(string base64, string fileName)
-    {
-        var data = base64;
-        string mimeFromUri = null;
-
-        var commaIndex = data.IndexOf(',');
-        var head = commaIndex >= 0 ? data[..commaIndex] : data;
-        if (head.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
-        {
-            var meta = head[5..];
-            var semiIndex = meta.IndexOf(';');
-            mimeFromUri = semiIndex >= 0 ? meta[..semiIndex] : meta;
-        }
-
-        if (commaIndex >= 0)
-            data = data[(commaIndex + 1)..];
-
-        var bytes = Convert.FromBase64String(data);
-
-        var extension = Path.GetExtension(fileName ?? string.Empty);
-        if (extension.IsNullOrWhiteSpace() && !mimeFromUri.IsNullOrWhiteSpace())
-            extension = MapMimeToExtension(mimeFromUri);
-
-        var contentType = !mimeFromUri.IsNullOrWhiteSpace() ? mimeFromUri : GetContentTypeByExtension(extension);
-
-        return (bytes, extension, contentType);
-    }
-
-    /// <summary>
-    ///     常见图片 MIME 映射为扩展名
-    /// </summary>
-    /// <param name="mime"></param>
-    /// <returns></returns>
-    private static string MapMimeToExtension(string mime) => mime.ToLowerInvariant() switch
-    {
-        "image/png" => ".png",
-        "image/jpeg" => ".jpg",
-        "image/jpg" => ".jpg",
-        "image/gif" => ".gif",
-        "image/bmp" => ".bmp",
-        "image/webp" => ".webp",
-        "image/tiff" => ".tiff",
-        _ => string.Empty
-    };
 }

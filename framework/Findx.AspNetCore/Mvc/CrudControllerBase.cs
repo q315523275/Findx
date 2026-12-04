@@ -19,6 +19,7 @@ namespace Findx.AspNetCore.Mvc;
 /// <typeparam name="TQueryParameter">查询Dto</typeparam>
 /// <typeparam name="TKey">实体主键</typeparam>
 /// <typeparam name="TUserKey">用户主键</typeparam>
+[Description("增删改查通用控制器基类")]
 public abstract class CrudControllerBase<TModel, TRequest, TQueryParameter, TKey, TUserKey> : CrudControllerBase<TModel,
     TModel, TModel, TRequest, TRequest, TQueryParameter, TKey, TUserKey>
     where TModel : EntityBase<TKey>, IResponse, new()

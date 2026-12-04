@@ -29,3 +29,6 @@ obj
 *.rej
 /.vscode
 *.DS_Store
+
+# 文件探针宿主本地落盘文件（samples/Findx.FileProbeHost）
+samples/Findx.FileProbeHost/storage/

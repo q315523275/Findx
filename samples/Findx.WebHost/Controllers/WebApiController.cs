@@ -21,6 +21,7 @@ public class WebApiController : ApiControllerBase
     /// <param name="api"></param>
     /// <returns></returns>
     [HttpGet("discovery")]
+    [Description("声明式WebApi调用")]
     public async Task<string> WebApiClientDiscovery([FromServices] IFindxApi api)
     {
         return await api.ApplicationInfo();
@@ -32,6 +33,7 @@ public class WebApiController : ApiControllerBase
     /// <param name="api"></param>
     /// <returns></returns>
     [HttpGet("discovery/Exception")]
+    [Description("声明式WebApi异常")]
     public async Task<string> WebApiClientDiscoveryException([FromServices] IFindxApi api)
     {
         return await api.Exception();
@@ -43,6 +45,7 @@ public class WebApiController : ApiControllerBase
     /// <param name="api"></param>
     /// <returns></returns>
     [HttpGet("discovery/timeout")]
+    [Description("声明式WebApi超时")]
     public async Task<string> WebApiClientDiscoveryTimeout([FromServices] IFindxApi api)
     {
         return await api.Timeout();
@@ -54,6 +57,7 @@ public class WebApiController : ApiControllerBase
     /// <param name="api"></param>
     /// <returns></returns>
     [HttpGet("policy/httpRequest")]
+    [Description("HttpClient策略调用")]
     public async Task<string> HttpClientPolicy([FromServices] IHttpClientFactory api)
     {
         var client = api.CreateClient("policy");

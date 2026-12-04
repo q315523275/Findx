@@ -627,17 +627,44 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 
 ## 文件存储
 
+存储抽象按"门面 + 驱动"分层：`IFileStore` 只认**存储键**（key），是唯一生成 key 的地方；`IFileStoreDriver` 只负责把 key 落到具体后端（本地目录 / MinIO / OSS）。调用方不再拼接任何路径。
+
 ```csharp
-public interface IFileStorage
+public interface IFileStore
 {
-    Task<Stream> GetFileStreamAsync(string path, CancellationToken cancellationToken = default);
-    Task<bool> SaveFileAsync(string path, Stream stream, CancellationToken cancellationToken = default);
-    Task<bool> CopyFileAsync(string path, string targetPath, bool overwrite = false, CancellationToken cancellationToken = default);
-    Task<bool> DeleteFileAsync(string path, CancellationToken cancellationToken = default);
+    Task<StoredFile> PutAsync(Stream content, FilePutOptions options, CancellationToken cancellationToken = default);
+    Task<Stream> OpenReadAsync(string key, CancellationToken cancellationToken = default);
+    Task<FileStat> StatAsync(string key, CancellationToken cancellationToken = default);
+    Task<bool> DeleteAsync(string key, CancellationToken cancellationToken = default);
 }
 ```
 
-多存储实现通过 `IStorageFactory.Create(name)` 创建，存储类型枚举为 `FileStorageType`（`Folder` / `Minio` / `Aliyun` / `Tencent`），核心包仅提供 `Folder`（本地目录）实现。
+- `FilePutOptions`：`Group`（键前缀，如 `storage/default`、`storage/avatar`）、`Extension`（含点）、`PublicName`（原始文件名，仅元数据）、`ContentType`。
+- `StoredFile`：`Key` / `Size` / `ETag` / `Extension` / `PublicName`。
+- `FileStat`：`Key` / `Size` / `ETag` / `LastModified`，ETag 为"长度 + 最后修改时间"派生，可用于条件请求与缓存校验。
+
+> 键格式
+
+键统一为 `{group}/{yyyy}/{MM}/{dd}/{32 位随机标识}{扩展名}`，例如 `storage/default/2026/12/02/9f3c...e1.png`。历史数据的键（`storage/default/2026/12/01/xxx.png`）字符集合法，**无需迁移即可按 key 读取**。
+
+`FileKeyValidator` 对键做严格校验：拒绝空值、控制字符、绝对路径、盘符与协议、`.`/`..`、隐藏段（`.xxx`），并统一为正斜杠。非法键在门面层直接返回 `null` / `false`，不进入驱动器。
+
+> 驱动器
+
+```csharp
+public interface IFileStoreDriver
+{
+    string Name { get; }
+    Task<PutResult> PutAsync(string key, Stream content, CancellationToken cancellationToken = default);
+    Task<Stream> OpenReadAsync(string key, CancellationToken cancellationToken = default);
+    Task<FileStat> StatAsync(string key, CancellationToken cancellationToken = default);
+    Task<bool> DeleteAsync(string key, CancellationToken cancellationToken = default);
+}
+```
+
+`FindxCoreModule` 默认注册 `FileSystemStoreDriver`（`Name = Folder`）。`IFileStore` 门面在首次解析时按 `Findx:Storage:Default` 指定的驱动器名称匹配（匹配不到则回落 `Folder`，再回落第一个已注册驱动器），因此切换后端只需换配置、不改业务代码。
+
+已内置 `Findx.Extensions.Storage.Minio` 组件（`Name = Minio`），`Folder` / `Minio` / `Aliyun` / `Tencent` 枚举名即驱动器命名空间，自研后端实现 `IFileStoreDriver` 并通过 `IServiceNameAware.Name` 暴露名称即可参与按名解析。
 
 > Json配置
 
@@ -645,9 +672,11 @@ public interface IFileStorage
 {
     "Findx": {
         "Storage": {
+            "Default": "Folder",
             "Folder": {
                 "DefaultFolder": "",
-                "Host": "//127.0.0.1:5000"
+                "Host": "//127.0.0.1:5000",
+                "ServePrefixes": "storage"
             }
         }
     }
@@ -657,16 +686,31 @@ public interface IFileStorage
 > 使用
 
 ```csharp
-var storage = _storageFactory.Create(nameof(FileStorageType.Folder));
-await storage.SaveFileAsync("storage/2026/10/14/abc.png", stream);
-var text = await storage.GetFileContentsAsync("storage/config.json");
+var stored = await _fileStore.PutAsync(stream, new FilePutOptions
+{
+    Group = "storage/default",
+    Extension = ".png",
+    PublicName = "avatar.png",
+    ContentType = "image/png"
+});
+// stored.Key 落库（SysFileInfo.Path），对外 URL = Path.Combine(host, stored.Key).NormalizePath()
+
+await using var read = await _fileStore.OpenReadAsync(stored.Key);
+await _fileStore.DeleteAsync(stored.Key);
 ```
 
 > 注意事项
 
-- `path` 为相对于 `DefaultFolder` 的相对路径。
-- 内部异常被捕获后返回 `false`，调用方无法区分失败原因。
-- `DeleteFilesAsync` 传 `null` / `*` 会**递归删除整个根目录**，务必谨慎。
+- `PutAsync` **不抛异常**：失败返回 `StoredFile.IsSuccess = false`（`Key` 为空，`Error` 为原因），由业务方转成自己的错误码（控制器统一回 `storage.put.error`）。
+- `Findx:Storage:Default` 取驱动器名称（`Folder` / `Minio`），配置成对象存储后键格式与本地目录完全一致，历史键无需迁移。
+- `DefaultFolder` 默认取应用 `ContentRoot`。**务必确认 `ServePrefixes` 只覆盖业务目录**，否则同目录的配置文件会随静态下载端点一起暴露（白名单默认 `storage`）。
+- 不再提供 `Copy` / `Rename` / 按通配符批量删除：对象存储不支持这些"可变路径"语义，需要复制时按"读 + 写新键"实现。
+- 驱动器只落字节，不生成 key、不拼 URL、不做对象序列化。MinIO 组件用法、自研驱动器步骤见 [docs/Findx.Storage.md](Findx.Storage.md)。
+- 缩略图走 `ICache` 缓存（键含 `ETag`，TTL 24 小时），文件变更即自动换键；孤儿文件由 `FileOrphanCleaner` 按 `sys_file_records` / `sys_user_file` 引用集合巡检，头像键不参与，配置见 `Findx:Storage:Orphan:*`。
+
+> 按 ID 访问
+
+`GET /api/system/file/{id}`（可选 `?download=true`）为鉴权端点：按文件记录 Id 取键，先做租户与部门判定（越权一律 404，不区分"无权限"与"不存在"），再输出内容，支持 `ETag` 条件请求（`If-None-Match` → 304）与 `Range`（206）。上传返回的 `DownloadUrl` 已指向该端点；`Url` / `Thumbnail` 仍是键地址，供 `<img>` 等无法带令牌的场景直接引用。
 
 ## 邮件与短信
 
@@ -711,7 +755,7 @@ await _emailSender.SendAsync("a@b.com", "标题", "<h1>正文</h1>", isBodyHtml:
 
 ## 图片处理与验证码
 
-核心包只定义接口与参数 DTO，实现在 `Findx.ImageSharp`。
+核心包只定义接口与参数 DTO，实现在 `Findx.ImageSharp` 或 `Findx.SkiaSharp`（两者接口一致，二选一装配）。
 
 ```csharp
 public interface IImageProcessor
@@ -1187,7 +1231,7 @@ byte[] bin = await ProcessX.StartReadBinaryAsync("cat", "/etc/hosts");
 | `IRedisClient` | 无 | `Findx.Redis` |
 | `IEmailSender` | `DefaultEmailSender`（SmtpClient） | `Findx.MailKit` |
 | `ISmsSender` | `NullSmsSender`（只打日志） | 需自行实现 |
-| `IImageProcessor` / `IVerifyCoder` | 无 | `Findx.ImageSharp` |
+| `IImageProcessor` / `IVerifyCoder` | 无 | `Findx.ImageSharp` / `Findx.SkiaSharp` |
 | `IPdfConverter` | 无 | `Findx.DinkToPdf` |
 | `IObjectMapper` | 无 | `Findx.Mapster` |
 | `IRulesEngineClient` | 无 | `Findx.RulesEngine` |
@@ -1196,7 +1240,7 @@ byte[] bin = await ProcessX.StartReadBinaryAsync("cat", "/etc/hosts");
 | `IGuidGenerator` | `SequentialGuidGenerator` | `Findx.Guids.NewId` |
 | `ILoggerProvider` | 不由核心提供 | `Findx.NLog` |
 | `ICurrentUser` | `CurrentUser`（未注册） | `Findx.AspNetCore` |
-| `IFileStorage`（非 Folder） | 无 | 需自行实现 |
+| `IFileStoreDriver`（非 Folder） | `FileSystemStoreDriver` | 需自行实现（MinIO / OSS 等） |
 
 > 需要自行注册（核心包未提供默认实现）
 

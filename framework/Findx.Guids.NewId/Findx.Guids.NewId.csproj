@@ -1,8 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <Nullable>disable</Nullable>
-        <PackageVersion>11.1.2026.1201</PackageVersion>
+        <PackageVersion>11.1.2026.1204</PackageVersion>
         <Description>MassTransit对应NewId使用,生成连续有序Guid,性能比Abp有序Guid快4倍多</Description>
         <Authors>Findx</Authors>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>

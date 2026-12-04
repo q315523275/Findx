@@ -35,6 +35,7 @@ public class ApplicationController : ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("health")]
+    [Description("健康检查")]
     public JsonResult Health()
     {
         return new JsonResult(new { status = "UP" });
@@ -46,6 +47,7 @@ public class ApplicationController : ApiControllerBase
     /// <param name="instance"></param>
     /// <returns></returns>
     [HttpGet("info")]
+    [Description("应用基础信息")]
     public CommonResult ApplicationInfo([FromServices] IApplicationContext instance)
     {
         return CommonResult.Success(instance);
@@ -56,6 +58,7 @@ public class ApplicationController : ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("configuration")]
+    [Description("配置信息")]
     public CommonResult Configuration([FromServices] IOptionsMonitor<JobOptions> optionsMonitor)
     {
         return CommonResult.Success<object>(optionsMonitor.CurrentValue.MaxFetchJobCount);
@@ -177,6 +180,7 @@ public class ApplicationController : ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("functions")]
+    [Description("功能点集合")]
     public async Task<CommonResult> Functions([FromServices] IFunctionStore<MvcFunction> store, CancellationToken cancellationToken)
     {
         return CommonResult.Success(await store.QueryFromDatabaseAsync(cancellationToken));

@@ -35,6 +35,7 @@ public class CacheController: ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("info")]
+    [Description("缓存服务信息")]
     public CommonResult InfoAsync()
     {
         var cache = _cacheFactory.Create(CacheType.DefaultMemory);
@@ -48,6 +49,7 @@ public class CacheController: ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("get")]
+    [Description("缓存读取")]
     public async Task<CommonResult> GetAsync(string cacheKey, CancellationToken cancellationToken)
     {
         var cache = _cacheFactory.Create(CacheType.DefaultMemory);
@@ -62,6 +64,7 @@ public class CacheController: ApiControllerBase
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [HttpGet("tryAdd")]
+    [Description("缓存TryAdd")]
     public async Task<CommonResult> TryAddAsync(string cacheKey, CancellationToken cancellationToken)
     {
         var cache = _cacheFactory.Create(CacheType.DefaultMemory);

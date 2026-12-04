@@ -72,6 +72,7 @@ public class SysOrgController : CrudControllerBase<SysOrgInfo, OrgSaveDto, OrgQu
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [DataScopeLimiter, IpAddressLimiter]
+    [Description("分页查询")]
     public override Task<CommonResult<PageResult<List<SysOrgInfo>>>> PageAsync(OrgQueryDto request, CancellationToken cancellationToken = default)
     {
         return base.PageAsync(request, cancellationToken);

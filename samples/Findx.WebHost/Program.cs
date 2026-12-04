@@ -53,6 +53,10 @@ builder.Services.AddTransient(typeof(IMachine), provider =>
 
 var app = builder.Build();
 
+// 演示页（wwwroot/demo）静态资源
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 // Configure the HTTP request pipeline.
 app.UseCorrelationId().UseJsonExceptionHandler().UseCorsAccessor();
 app.UseRouting();

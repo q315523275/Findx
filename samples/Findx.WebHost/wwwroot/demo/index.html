@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <title>Findx.SkiaSharp · 图片处理效果</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 40px 44px 52px;
+            background: radial-gradient(1200px 600px at 15% -10%, #16273b 0%, #0b1219 55%, #070b10 100%);
+            color: #dbe7f3;
+            font-family: -apple-system, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        header { margin-bottom: 30px; }
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .chip {
+            font: 600 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+            letter-spacing: .06em;
+            padding: 9px 14px;
+            border-radius: 999px;
+            color: #8fd3ff;
+            background: rgba(88, 180, 255, .12);
+            border: 1px solid rgba(88, 180, 255, .35);
+        }
+        h1 { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -.6px; }
+        h1 span { color: #6fb8ff; }
+        .sub { margin-top: 14px; font-size: 17px; color: #93a8bd; line-height: 1.8; }
+        .sub code {
+            font: 14px ui-monospace, Menlo, monospace;
+            color: #cfe3f5;
+            background: rgba(255, 255, 255, .06);
+            padding: 3px 7px;
+            border-radius: 6px;
+        }
+        .meta-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 12px;
+            align-items: center;
+            margin: 0 0 26px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: rgba(88, 180, 255, .07);
+            border: 1px solid rgba(88, 180, 255, .22);
+        }
+        .meta-title {
+            font: 600 15px/1 ui-monospace, Menlo, monospace;
+            color: #8fd3ff;
+            letter-spacing: .04em;
+            margin-right: 6px;
+        }
+        .meta-item {
+            font: 15px/1.5 ui-monospace, Menlo, monospace;
+            color: #d6e6f5;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 8px;
+            padding: 7px 11px;
+        }
+        .meta-item b { color: #7fb8e8; font-weight: 600; margin-right: 7px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 26px;
+        }
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015));
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 16px;
+            padding: 18px 18px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card-head { display: flex; align-items: baseline; gap: 10px; }
+        .idx {
+            font: 600 14px/1 ui-monospace, Menlo, monospace;
+            color: #6a8aa8;
+            min-width: 22px;
+        }
+        .name { font-size: 20px; font-weight: 600; color: #eef6ff; }
+        .params {
+            font: 14px/1.6 ui-monospace, Menlo, monospace;
+            color: #86a1bb;
+            word-break: break-all;
+        }
+        .frame {
+            height: 356px;
+            border-radius: 12px;
+            background:
+                linear-gradient(45deg, rgba(255,255,255,.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.03) 75%) 0 0/22px 22px,
+                linear-gradient(45deg, rgba(255,255,255,.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.03) 75%) 11px 11px/22px 22px,
+                #0a0f15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .frame img { max-width: 100%; max-height: 100%; display: block; }
+        .meta {
+            font: 13.5px/1.4 ui-monospace, Menlo, monospace;
+            color: #7f9bb5;
+            min-height: 19px;
+        }
+        .meta.err { color: #ff8f8f; }
+        footer { margin-top: 30px; font-size: 14px; color: #68809a; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <span class="chip">Findx.SkiaSharp</span>
+        <span class="chip" style="color:#9dffc7;background:rgba(80,255,170,.10);border-color:rgba(80,255,170,.30)">SkiaSharp 3.119.4</span>
+    </div>
+    <h1>SkiaSharp 图片处理<span> 效果演示</span></h1>
+    <div class="sub">
+        由 <code>samples/Findx.WebHost</code> 提供 <code>/api/image/*</code> 接口，全部经 <code>IImageProcessor</code> 走 SkiaSharp 实现，页面里显示的就是接口返回的原图。<br/>
+        输入原图 900×600（JPEG），含中文、渐变、色条与网格，用于观察插值、灰度权重、旋转扩展与文字渲染。
+    </div>
+</header>
+
+<div class="meta-panel" id="metaPanel">
+    <span class="meta-title">元数据 GET /api/image/metadata</span>
+    <span class="meta-item">读取中…</span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer id="footer"></footer>
+
+<script>
+    const SRC = '/api/image';
+    const FILE = encodeURIComponent('wwwroot/demo/demo-source.jpg');
+    const LOGO = encodeURIComponent('wwwroot/demo/demo-logo.png');
+
+    const cases = [
+        { group: 0, name: '原图', params: 'demo-source.jpg · JPEG · 900×600', url: '/demo/demo-source.jpg' },
+        { group: 0, name: '缩放 · Crop', params: 'width=420&height=280&mode=Crop · 裁切填满', url: `${SRC}/resize?filePath=${FILE}&width=420&height=280&mode=Crop` },
+        { group: 0, name: '缩放 · Max', params: 'width=640&height=248&mode=Max · 等比缩小不超框', url: `${SRC}/resize?filePath=${FILE}&width=640&height=248&mode=Max` },
+        { group: 0, name: '裁剪', params: 'x=240&y=120&width=400&height=300', url: `${SRC}/crop?filePath=${FILE}&x=240&y=120&width=400&height=300` },
+        { group: 0, name: '压缩', params: 'quality=25', url: `${SRC}/compress?filePath=${FILE}&quality=25` },
+        { group: 0, name: '灰度', params: '0.3R + 0.59G + 0.11B', url: `${SRC}/gray?filePath=${FILE}` },
+        { group: 0, name: '二值化', params: 'threshold=150', url: `${SRC}/binary?filePath=${FILE}&threshold=150` },
+        { group: 1, name: '旋转', params: 'degrees=15 · 画布自适应扩展', url: `${SRC}/rotate?filePath=${FILE}&degrees=15` },
+        { group: 1, name: '水平翻转', params: 'mode=Horizontal', url: `${SRC}/flip?filePath=${FILE}&mode=Horizontal` },
+        { group: 1, name: '图片合并', params: 'logo @ (660,460) 200×84 · Stretch', url: `${SRC}/mergeImage?filePath=${FILE}&filePath2=${LOGO}&x=660&y=460&width=200&height=84&mode=Stretch&opacity=1` },
+        { group: 1, name: '图片水印', params: 'location=9（下右）· opacity=0.55', url: `${SRC}/imageWatermark?filePath=${FILE}&filePath2=${LOGO}&location=9&opacity=0.55` },
+        { group: 1, name: '文字水印', params: 'location=4（中左）· 44px · PingFang SC', url: `${SRC}/letterWatermark?filePath=${FILE}&text=${encodeURIComponent('内部资料 · 请勿外传')}&location=4&fontSize=44` },
+        { group: 1, name: '验证码', params: '220×70 · 数字+字母 · PNG', url: `${SRC}/verifyCode?width=220&height=70` },
+        { group: 1, name: '文字绘制 · 遮罩', params: 'POST pressText · 34px 加粗 · 顶部深蓝遮罩', post: true }
+    ];
+
+    const textDto = {
+        x: 40, y: 196, lineSpacing: 1.15, wrappingLength: 560,
+        fontFamily: 'PingFang SC', fontSize: 34, fontColor: '#FFFFFF', fontStyle: 1,
+        useOverlay: true, overlayColor: '#0B1E3B', overlayOpacity: 0.62, overlayX: 28, overlayY: 28
+    };
+    const textValue = '中文渲染正常 · 自动字形回退';
+
+    const group = Number(new URLSearchParams(location.search).get('group') ?? 0);
+    const shown = cases.map((c, i) => ({ ...c, index: i + 1 })).filter(c => c.group === group);
+
+    document.getElementById('footer').textContent =
+        `第 ${group + 1} 组 / 共 2 组 · 本组 ${shown.length} 项 · Findx.SkiaSharp 与 Findx.ImageSharp 接口一致、装配二选一，本示例已切换为 SkiaSharp 实现`;
+
+    const metaPanel = document.getElementById('metaPanel');
+    fetch(`${SRC}/metadata?filePath=${FILE}`)
+        .then(r => r.json())
+        .then(m => {
+            const kv = [
+                ['尺寸', `${m.width} × ${m.height}`],
+                ['格式', `${m.format} / ${m.mimeType}`],
+                ['字节', `${m.byteLength} B`],
+                ['透明通道', m.hasAlpha ? '是' : '否'],
+                ['位深', `${m.bitsPerPixel} bit`],
+                ['帧数', `${m.frames}${m.isAnimated ? ' · 动图' : ''}`],
+                ['EXIF 方向', m.orientation]
+            ];
+            metaPanel.innerHTML = '<span class="meta-title">元数据 GET /api/image/metadata</span>' +
+                kv.map(([k, v]) => `<span class="meta-item"><b>${k}</b>${v}</span>`).join('');
+        })
+        .catch(() => {
+            metaPanel.innerHTML = '<span class="meta-title">元数据</span><span class="meta-item">读取失败</span>';
+        });
+
+    const grid = document.getElementById('grid');
+
+    shown.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <div class="card-head"><span class="idx">${String(c.index).padStart(2, '0')}</span><span class="name">${c.name}</span></div>
+            <div class="params">${c.params}</div>
+            <div class="frame"><img alt="${c.name}"/></div>
+            <div class="meta">加载中…</div>`;
+        grid.appendChild(card);
+
+        const img = card.querySelector('img');
+        const meta = card.querySelector('.meta');
+        const bind = src => {
+            img.onload = () => { meta.textContent = `${img.naturalWidth}×${img.naturalHeight}`; };
+            img.onerror = () => { meta.textContent = '加载失败'; meta.classList.add('err'); };
+            img.src = src;
+        };
+
+        if (!c.post) bind(c.url);
+        else (async () => {
+            try {
+                const res = await fetch(`${SRC}/pressText?filePath=${FILE}&text=${encodeURIComponent(textValue)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(textDto)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                bind(URL.createObjectURL(await res.blob()));
+            } catch (e) {
+                meta.textContent = '加载失败：' + e.message;
+                meta.classList.add('err');
+            }
+        })();
+    });
+</script>
+</body>
+</html>

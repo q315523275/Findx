@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[Description("天气预报示例")]
 public class WeatherForecastController : ControllerBase
 {
     private static readonly string[] Summaries =
@@ -18,6 +20,7 @@ public class WeatherForecastController : ControllerBase
         _logger = logger;
     }
 
+    [Description("获取天气预报数据")]
     [HttpGet(Name = "GetWeatherForecast")]
     public IEnumerable<WeatherForecast> Get()
     {

@@ -20,6 +20,7 @@ public class AspectController : AreaApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("aspect")]
+    [Description("接口动态代理")]
     public CommonResult Aspect([FromServices] IMachine machine)
     {
         machine.Purchase(1999999);

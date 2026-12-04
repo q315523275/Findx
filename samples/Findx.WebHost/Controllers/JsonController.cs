@@ -32,6 +32,7 @@ public class JsonController: ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpGet("serialize")]
+    [Description("序列化")]
     public string Serialize()
     {
         return _jsonSerializer.Serialize(new TestNewsInfo { Content = "测试使用", Author = "Findx", Id = 1, Status = 1, Title = "test", CreatedTime = DateTime.Now });
@@ -42,6 +43,7 @@ public class JsonController: ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpPost("deserialize")]
+    [Description("反序列化泛型")]
     public CommonResult Deserialize(string json)
     {
         return CommonResult.Success(_jsonSerializer.Deserialize<TestNewsInfo>(json));
@@ -52,6 +54,7 @@ public class JsonController: ApiControllerBase
     /// </summary>
     /// <returns></returns>
     [HttpPost("deserializeType")]
+    [Description("反序列化指定类型")]
     public CommonResult DeserializeType(string json)
     {
         return CommonResult.Success(_jsonSerializer.Deserialize(json, typeof(TestNewsInfo)));
