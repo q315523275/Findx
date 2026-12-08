@@ -15,12 +15,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Findx.AspNetCore\Findx.AspNetCore.csproj" />
     </ItemGroup>
-
-    <!-- 备份文件不参与编译，避免与正式类重名冲突 -->
-    <ItemGroup>
-        <Compile Remove="**/*.bak.cs" />
-    </ItemGroup>
-
+    
     <ItemGroup Condition=" '$(TargetFramework)' == 'net6.0' ">
         <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="6.0.5" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="7.3.2" />
