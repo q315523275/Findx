@@ -1,6 +1,5 @@
 <p align="center">
-  <img alt="Findx — Modular, Pluggable, Business-ready .NET Framework" width="100%" src="https://cdn.jsdelivr.net/gh/q315523275/Findx@main/docs/images/banner-light.svg#gh-light-mode-only">
-  <img alt="Findx — Modular, Pluggable, Business-ready .NET Framework" width="100%" src="https://cdn.jsdelivr.net/gh/q315523275/Findx@main/docs/images/banner-dark.svg#gh-dark-mode-only">
+  <img alt="Findx — Modular, Pluggable, Business-ready .NET Framework" width="100%" src="https://cdn.jsdelivr.net/gh/q315523275/Findx@main/docs/images/banner-light.svg">
 </p>
 
 <p align="center">
