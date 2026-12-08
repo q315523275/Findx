@@ -1,14 +1,26 @@
-<h1 align="center">🔷 Findx</h1>
-
-<p align="center"><b>模块化的 .NET 快速开发框架</b><br/>
-<sub>需要什么装什么 · 装完即用 · 换实现只改配置</sub></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.svg">
+    <img alt="Findx — Modular, Pluggable, Business-ready .NET Framework" src="docs/images/banner-light.svg" width="100%">
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://www.nuget.org/packages/Findx/"><img src="https://img.shields.io/nuget/v/Findx?style=flat-square&logo=nuget&logoColor=white&color=004880" alt="NuGet"/></a>
+  <a href="https://www.nuget.org/packages/Findx/"><img src="https://img.shields.io/nuget/dt/Findx?style=flat-square&logo=nuget&logoColor=white&color=004880&label=downloads" alt="Downloads"/></a>
   <a href="https://dotnet.microsoft.com"><img src="https://img.shields.io/badge/.NET-6%20%7C%208%20%7C%2010-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/q315523275/Findx?style=flat-square&color=green" alt="License"/></a>
-  <a href="tests/Findx.UnitTests"><img src="https://img.shields.io/badge/tests-474%20passed-brightgreen?style=flat-square&logo=xunit&logoColor=white" alt="Tests"/></a>
+  <a href="tests/Findx.UnitTests"><img src="https://img.shields.io/badge/tests-474%20passed-22C55E?style=flat-square&logo=xunit&logoColor=white" alt="Tests"/></a>
   <a href="https://github.com/q315523275/Findx/stargazers"><img src="https://img.shields.io/github/stars/q315523275/Findx?style=flat-square&color=yellow" alt="Stars"/></a>
+  <a href="https://github.com/q315523275/Findx/commits"><img src="https://img.shields.io/github/last-commit/q315523275/Findx?style=flat-square&logo=github&label=last%20commit" alt="Last commit"/></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/35-PACKAGES-4F7BFF?style=for-the-badge" alt="35 packages"/>
+  <img src="https://img.shields.io/badge/474-TESTS-22C55E?style=for-the-badge" alt="474 tests"/>
+  <img src="https://img.shields.io/badge/8-SAMPLES-06B6D4?style=for-the-badge" alt="8 samples"/>
+  <img src="https://img.shields.io/badge/3-TARGET%20FRAMEWORKS-8B5CF6?style=for-the-badge" alt="3 TFMs"/>
 </p>
 
 <p align="center">
@@ -19,18 +31,31 @@
   <a href="samples"><img src="https://img.shields.io/badge/samples-8%20projects-10B981?style=for-the-badge&logo=visualstudio&logoColor=white" alt="samples"/></a>
 </p>
 
----
+<br/>
 
 > **Findx 想解决的问题**：业务系统里那些「每个项目都要重写一遍」的东西 —— 模块装配、仓储与多租户、认证授权、事件总线、任务调度、工作流、文件存储 —— 全部做成可插拔的包。启动类里一行 `AddModules()` 完成注册，业务代码只写业务。
 
-## ✨ 四个关键设计
+## ✨ 它替你省掉了什么
 
-| | 设计 | 效果 |
+- [x] **模块自动装配** —— `AddModules()` 扫描全部模块，按 `ModuleLevel` + `Order` 排序，依赖自动带入
+- [x] **统一仓储** —— 软删除、多租户、多数据源、分表分库，靠实体标注生效，不做层层包装
+- [x] **认证授权** —— JWT / Cookie + 角色 / 资源权限 + `IFunctionStore` 动态端点
+- [x] **文件存储** —— 本地 / MinIO 一套接口，换后端只改配置键，业务表只存 `fileId`
+- [x] **分布式调度** —— 只依赖数据库 + HTTP，不引入 Redis / MQ / 注册中心
+- [x] **审批流** —— 树形 JSON 定义，会签 / 或签 / 顺签 / 并行 / 子流程同一套引擎
+- [x] **消息通知** —— 一个 `INotifySender` 出口打通企微 / 钉钉 / 邮件 / 公众号 / 小程序
+- [x] **可跑可验** —— 474 项单测 + 8 个能直接 `dotnet run` 的示例宿主
+
+## 🆚 自己搭 vs 用 Findx
+
+| 环节 | 从零搭一个后台 | 用 Findx |
 |---|---|---|
-| 🧩 | **装配式模块** | 一个 NuGet 包 = 一个能力；`IScopeDependency` / `ISingletonDependency` 自动注册，不写装配代码 |
-| 📐 | **约定优于配置** | 软删除、多租户、分表分库、审计、工作单元靠实体标注生效，不做层层包装 |
-| 🔌 | **实现可替换** | 缓存、存储、服务发现、消息队列都面向接口，换实现只改配置键 |
-| 🧪 | **示例即测试** | `samples/` 下每个组件都有可运行宿主，`tests/` 474 项单测兜底 |
+| 模块装配 | 手写 DI 注册，加载顺序靠口头约定 | `builder.Services.AddFindx().AddModules();` 一行 |
+| 权限后台 | 自己设计用户 / 角色 / 菜单 / 资源表 | EleAdminPlus 三件套 + 现成建库脚本 |
+| 文件上传 | 自己写上传、预览、缩略图、Range | `IFileUploadService` + 驱动，换 MinIO 只改配置 |
+| 定时任务 | 单体 Cron 或引入 XXL-JOB 全家桶 | 一个包，DB + HTTP 即可横向扩 Worker |
+| 审批流 | 状态机 + 数据库表自己设计 | 9 张表 + 引擎 + REST API，配置即流程 |
+| 升级维护 | 散落在各项目里的私有代码 | 统一版本号，发包升级 |
 
 ## 🧭 能力全景
 
@@ -46,23 +71,40 @@
 
 ## 🏗 分层架构
 
-```text
-┌──────────────────────────────────────────────────────────────┐
-│  宿主应用 / 业务模块                                          │
-│  WebHost · ERP · MES · 自研业务                              │
-├──────────────────────────────────────────────────────────────┤
-│  Findx.Module.EleAdminPlus*     权限管理参考实现              │
-├──────────────────────────────────────────────────────────────┤
-│  Findx.Extensions.*             Scheduler · Workflow · Notify │
-│                                 AuditLogs · MinIO · ConfigSrv │
-├──────────────────────────────────────────────────────────────┤
-│  Findx.AspNetCore               模块化 · CRUD · 过滤器 · 异常 │
-│  Findx.FreeSql · Findx.Security · Findx.Redis · WebApiClient  │
-├──────────────────────────────────────────────────────────────┤
-│  Findx                          核心接口与实现                │
-│  仓储 · 工作单元 · 事件总线 · 锁 · Id · 存储 · 工具集         │
-└──────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    A["WebHost · ERP · MES · 自研后台"]
+    B["EleAdminPlus · 业务模块"]
+    C["Scheduler · WorkflowCore · Notify · Storage.Minio"]
+    D["AspNetCore · Security · FreeSql · Redis · WebApiClient"]
+    E["Findx 核心<br/>模块装配 · 仓储 · 工作单元 · 事件总线 · 锁 · Id · 存储 · 工具集"]
+    A --> B --> C --> D --> E
+    classDef host fill:#334155,stroke:#1E293B,color:#fff
+    classDef mod fill:#A855F7,stroke:#7E22CE,color:#fff
+    classDef ext fill:#7C3AED,stroke:#6D28D9,color:#fff
+    classDef web fill:#0891B2,stroke:#0E7490,color:#fff
+    classDef core fill:#2563EB,stroke:#1D4ED8,color:#fff
+    class A host
+    class B mod
+    class C ext
+    class D web
+    class E core
 ```
+
+## 🔄 一次请求的旅程
+
+```mermaid
+flowchart LR
+    R(["HTTP 请求"]) --> F["异常 · 租户 · 限速 · 防重 过滤器"]
+    F --> C["Controller 基类"]
+    C --> U["工作单元"]
+    U --> P["仓储"]
+    P --> DB[("数据库")]
+    C -.-> CA["缓存"]
+    U -.-> EV["事件总线"]
+```
+
+> 需要什么能力，就在这一条链上换掉一环：缓存换 Redis、仓储换 FreeSql 实例、事件换 RabbitMQ —— 业务代码不动。
 
 ## ⚡ 30 秒上手
 
@@ -108,10 +150,7 @@ app.UseFindxHosting();
   "Findx": {
     "Storage": {
       "Default": "Folder",
-      "Folder": {
-        "DefaultFolder": "",
-        "Host": "http://localhost:5000"
-      },
+      "Folder": { "DefaultFolder": "", "Host": "http://localhost:5000" },
       "Upload": { "MaxSizeMb": 50 }
     }
   }
@@ -129,7 +168,7 @@ findx/
 ├── 🏛 modules/     6 个可发布包 —— EleAdmin / EleAdminPlus 后端与建库脚本
 ├── 🎬 samples/     8 个可运行示例 —— WebHost、FileProbeHost、Scheduler 三件套…
 ├── 🧪 tests/       474 项单元测试
-├── 📚 docs/        按主题拆分的开发文档与 SQL 脚本
+├── 📚 docs/        按主题拆分的开发文档、SQL 脚本与设计稿
 └── 🖼 images/      文档配图
 ```
 
@@ -140,6 +179,7 @@ findx/
 | `modules/` | 完整权限管理模块，可直接当后台骨架 |
 | `samples/` | 每个能力都有宿主，复制即用 |
 | `tests/` | 单测覆盖核心扩展、仓储、缓存、调度、工作流 |
+| `docs/` | 从 [文档中心](docs/README.md) 进，按「我想做什么」找 |
 
 目标框架：主目标 `net6.0 / net8.0 / net10.0`，调度、工作流等组件额外保留 `net9.0`。
 
@@ -220,7 +260,7 @@ var refs = await _fileQueryService.GetByIdsAsync(photoIds, HttpContext.User, Htt
 | 包 | 说明 |
 |---|---|
 | `Findx.Extensions.Scheduler` | 分布式调度：Master/Worker 选举、预取窗口、重试、死信 |
-| `Findx.Extensions.WorkflowCore` | 工作流引擎：树形审批、会签 / 或签 / 顺签、8 张表、超时扫描 |
+| `Findx.Extensions.WorkflowCore` | 工作流引擎：树形审批、会签 / 或签 / 顺签、9 张表、超时扫描 |
 | `Findx.Extensions.WorkflowCore.AspNetCore` | 工作流 REST API |
 | `Findx.Extensions.Notify` | 通知：企业微信、钉钉、邮件、公众号、小程序订阅 |
 | `Findx.Extensions.AuditLogs` | 审计日志（哈希链完整性校验） |
@@ -247,23 +287,16 @@ var refs = await _fileQueryService.GetByIdsAsync(photoIds, HttpContext.User, Htt
 
 ## 📚 文档
 
-| 主题 | 文档 |
+全部文档进 **[docs/README.md](docs/README.md)** —— 按「我想做什么」索引，每篇顶部标注归属包与目标框架。
+
+| 分组 | 入口 |
 |---|---|
-| 🧱 框架核心、实体约定、仓储、事件总线、锁、工具集 | [docs/Findx.md](docs/Findx.md) |
-| 🧩 模块化与自动注入 | [docs/Module.md](docs/Module.md) |
-| 🎭 Aspect 与审计 | [docs/Aspect.md](docs/Aspect.md) / [docs/Auditing.md](docs/Auditing.md) |
-| ⚡ 缓存 | [docs/Cache.md](docs/Cache.md) |
-| 🛡 认证授权 | [docs/Findx.Security.md](docs/Findx.Security.md) |
-| 🌐 AspNetCore | [docs/Findx.AspNetCore.md](docs/Findx.AspNetCore.md) |
-| 🗃 FreeSql 数据访问 | [docs/Findx.FreeSql.md](docs/Findx.FreeSql.md) |
-| 🔴 Redis | [docs/Findx.Redis.md](docs/Findx.Redis.md) |
-| 🗄 文件存储与前端接入 | [docs/Findx.Storage.md](docs/Findx.Storage.md) / [docs/Findx.Storage.Frontend.md](docs/Findx.Storage.Frontend.md) |
-| 🧭 服务发现 | [docs/Findx.Discovery.md](docs/Findx.Discovery.md) / [docs/Findx.Discovery.Consul.md](docs/Findx.Discovery.Consul.md) |
-| ⚙️ 分布式调度 | [docs/Findx.Extensions.Scheduler.md](docs/Findx.Extensions.Scheduler.md) |
-| 🔀 工作流 | [docs/Findx.Extensions.WorkflowCore.md](docs/Findx.Extensions.WorkflowCore.md) |
-| 🔔 消息通知 | [docs/Findx.Extensions.Notify.md](docs/Findx.Extensions.Notify.md) |
-| 🎛 配置中心 | [docs/Findx.Configuration.md](docs/Findx.Configuration.md) |
-| 📄 其余组件 | `docs/` 下同名文档 |
+| 🚀 起步 | [Findx.md](docs/Findx.md) · [Module.md](docs/Module.md) |
+| 🗃 数据 | [Findx.FreeSql.md](docs/Findx.FreeSql.md) |
+| 🛡 Web 与安全 | [AspNetCore](docs/Findx.AspNetCore.md) · [Security](docs/Findx.Security.md) · [Swagger](docs/Findx.Swagger.md) |
+| 🗄 文件存储 | [存储抽象](docs/Findx.Storage.md) · [前端接入](docs/Findx.Storage.Frontend.md) · [压测报告](docs/Findx.Storage.LoadTest.md) |
+| ⚙️ 业务组件 | [调度](docs/Findx.Extensions.Scheduler.md) · [工作流](docs/Findx.Extensions.WorkflowCore.md) · [通知](docs/Findx.Extensions.Notify.md) |
+| 🧰 工具包 | [Castle](docs/Findx.Castle.md) · [Mapster](docs/Findx.Mapster.md) · [NLog](docs/Findx.NLog.md) · [ImageSharp](docs/Findx.ImageSharp.md) · [SkiaSharp](docs/Findx.SkiaSharp.md) · [其余…](docs/README.md) |
 
 ## 🛠 构建与发布
 
@@ -292,13 +325,19 @@ dotnet pack framework/Findx/Findx.csproj -c Release -o ./nupkgs
 | `samples/WebApplication1` | 配置中心客户端 |
 | `samples/ConsoleApp1` / `ConsoleApp2` | 控制台示例 |
 
----
+<br/>
 
-<p align="center"><b>如果 Findx 帮你省下了搭脚手架的时间，点个 ⭐ Star 就是最好的支持</b></p>
+<p align="center">
+  <img src="https://img.shields.io/badge/-%E7%BB%99%E4%B8%80%E4%B8%AA%20Star%EF%BC%8C%E4%B8%8B%E4%B8%AA%E9%A1%B9%E7%9B%AE%E5%B0%91%E6%90%AD%E4%B8%80%E5%A4%A9-4F7BFF?style=for-the-badge" alt="Star CTA"/>
+</p>
+
+<p align="center">
+  <b>如果 Findx 帮你省下了搭脚手架的时间，点个 ⭐ Star 就是最好的支持</b>
+</p>
 
 <p align="center">
   <a href="https://github.com/q315523275/Findx/stargazers"><img src="https://img.shields.io/github/stars/q315523275/Findx?style=social" alt="Star"/></a>
   <a href="https://github.com/q315523275/Findx/network"><img src="https://img.shields.io/github/forks/q315523275/Findx?style=social" alt="Fork"/></a>
 </p>
 
-<p align="center"><sub><a href="LICENSE">MIT</a> © 2022 tianlaing</sub></p>
+<p align="center"><sub><a href="LICENSE">MIT</a> © 2022 tianlaing · Built with .NET &amp; ☕</sub></p>
