@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.svg">
-    <img alt="Findx — Modular, Pluggable, Business-ready .NET Framework" src="docs/images/banner-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/q315523275/Findx/main/docs/images/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/q315523275/Findx/main/docs/images/banner-light.svg">
+    <img alt="Findx — Modular, Pluggable, Business-ready .NET Framework" src="https://raw.githubusercontent.com/q315523275/Findx/main/docs/images/banner-light.svg" width="100%">
   </picture>
 </p>
 
