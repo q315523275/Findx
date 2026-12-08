@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Findx - Modular high-performance .NET framework">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060A16"/>
+      <stop offset="0.45" stop-color="#0E1836"/>
+      <stop offset="1" stop-color="#1A0F38"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.05" r="0.75">
+      <stop offset="0" stop-color="#4F7BFF" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#7C3AED" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4F7BFF"/>
+      <stop offset="0.5" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4F7BFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#8B5CF6" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#8B5CF6" fill-opacity="0.35"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <rect width="1280" height="320" fill="url(#grid)"/>
+  <ellipse cx="640" cy="10" rx="760" ry="300" fill="url(#glow)"/>
+
+  <!-- 左侧装饰：同心六边形 -->
+  <g fill="none" stroke="#4F7BFF" stroke-opacity="0.22" stroke-width="1.2">
+    <polygon points="150,160 105,186 105,238 150,264 195,238 195,186"/>
+    <polygon points="150,118 78,160 78,244 150,286 222,244 222,160" stroke-opacity="0.12"/>
+    <polygon points="150,76 51,134 51,270 150,328 249,270 249,134" stroke-opacity="0.07"/>
+  </g>
+  <circle cx="150" cy="190" r="4" fill="#22D3EE" fill-opacity="0.8"/>
+
+  <!-- 右侧装饰：点阵 + 括号 -->
+  <rect x="1010" y="70" width="196" height="126" fill="url(#dots)" opacity="0.55"/>
+  <text x="1108" y="196" text-anchor="middle" font-family="'SF Mono','Consolas',monospace" font-size="56" font-weight="600" fill="#22D3EE" fill-opacity="0.4">{ }</text>
+  <text x="1108" y="120" text-anchor="middle" font-family="'SF Mono','Consolas',monospace" font-size="26" fill="#FFFFFF" fill-opacity="0.22">&lt;/&gt;</text>
+
+  <!-- 主标题 -->
+  <text x="640" y="146" text-anchor="middle"
+        font-family="'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
+        font-size="94" font-weight="800" letter-spacing="10" fill="#FFFFFF">Findx</text>
+  <text x="640" y="184" text-anchor="middle"
+        font-family="'Inter','Segoe UI',Arial,sans-serif"
+        font-size="17" font-weight="600" letter-spacing="6" fill="#9AB4F0">MODULAR · PLUGGABLE · BUSINESS-READY</text>
+
+  <rect x="540" y="204" width="200" height="2" fill="url(#accent)" opacity="0.9"/>
+
+  <text x="640" y="238" text-anchor="middle"
+        font-family="'PingFang SC','Microsoft YaHei',sans-serif"
+        font-size="16" fill="#7F93C4">模块化装配 · 约定优于配置 · 实现可替换</text>
+
+  <text x="640" y="286" text-anchor="middle"
+        font-family="'Inter','Segoe UI',Arial,sans-serif"
+        font-size="12" letter-spacing="3" fill="#54679A">.NET 6 · .NET 8 · .NET 10 &#160;&#160;|&#160;&#160; MIT LICENSE</text>
+
+  <rect x="0" y="314" width="1280" height="6" fill="url(#accent)" opacity="0.9"/>
+</svg>

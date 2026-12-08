@@ -1,4 +1,6 @@
-## Cron
+# Cron
+
+> 归属：`Findx` 核心（`CronUtility`）｜ 目标框架：`net6.0` / `net8.0` / `net10.0` ｜ 使用方：`Findx` 内存调度、`Findx.Extensions.Scheduler`
 
 CronUtility，内置调度任务中使用
 

@@ -41,6 +41,17 @@ services.Replace<IAuditEntityReport, FreeSqlAuditEntityReport>(ServiceLifetime.S
 
 > 未开启时整个模块不注册任何服务
 
+> 目录
+>
+> - [Json 配置](#json-配置)
+> - [多数据源与切库](#多数据源与切库)
+> - [逻辑删除](#逻辑删除)
+> - [多租户](#多租户)
+> - [仓储](#仓储)
+> - [工作单元与事务](#工作单元与事务)
+> - [Sql 打印与慢 Sql 事件](#sql-打印与慢-sql-事件)
+> - [审计](#审计)
+
 ## Json 配置
 
 ```json

@@ -1,4 +1,6 @@
-## 拦截器
+# 拦截器（动态代理）
+
+> 归属：`Findx.Castle` ｜ 目标框架：`net6.0` / `net8.0` / `net10.0` ｜ 相关文档：[Findx.Castle.md](Findx.Castle.md)
 
 使用基于Castle.DynamicProxy组件包扩展实现异步动态拦截的第三方组件包：Castle.Core.AsyncInterceptor
 

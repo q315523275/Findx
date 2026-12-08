@@ -6,7 +6,7 @@
 
 > 图文说明
 
-- 完整图文说明页（含目录、3 张内联图）：[`docs/notify-architecture.html`](notify-architecture.html)
+- 完整图文说明页（含目录、3 张内联图）：[`docs/design/notify-architecture.html`](design/notify-architecture.html)
 - 组件架构与装配：![通知组件架构](images/通知组件架构.png)
 - 两条发送路径与分支：![通知发送路径](images/通知发送路径.png)
 - 通道矩阵与日志模型：![通知通道与日志](images/通知通道与日志.png)
@@ -26,6 +26,18 @@ builder.Services.AddFindx().AddModules();   // 自动发现 NotifyModule
 ```
 
 `NotifyModule` 等级 `Application`、顺序 `130`，会注册 `INotifySender`、已启用的通道、异步队列（`BackgroundService`）与日志存储。
+
+> 目录
+>
+> - [同步还是异步](#同步还是异步)
+> - [Json 配置](#json-配置)
+> - [快速开始](#快速开始)
+> - [发送日志表 `notify_log`](#发送日志表-notify_log)
+> - [通道行为差异](#通道行为差异)
+> - [与工作流集成](#与工作流集成)
+> - [与定时任务集成](#与定时任务集成)
+> - [错误处理语义](#错误处理语义)
+> - [当前边界](#当前边界)
 
 ## 同步还是异步
 

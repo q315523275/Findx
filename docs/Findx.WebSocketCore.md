@@ -41,6 +41,18 @@ foreach (var type in finder.FindAll())
 builder.Services.AddWebSockets(x => { x.KeepAliveInterval = TimeSpan.FromMinutes(2); });
 ```
 
+> 目录
+>
+> - [服务端](#服务端)
+> - [连接与断开](#连接与断开)
+> - [发送消息](#发送消息)
+> - [接收消息](#接收消息)
+> - [会话管理](#会话管理)
+> - [分组（频道）](#分组频道)
+> - [鉴权](#鉴权)
+> - [客户端](#客户端)
+> - [分布式扩展](#分布式扩展)
+
 ## 服务端
 
 > 定义 Handler

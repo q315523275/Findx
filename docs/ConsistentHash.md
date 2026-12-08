@@ -1,4 +1,6 @@
-## 一致性哈希
+# 一致性哈希
+
+> 归属：`Findx` 核心 ｜ 目标框架：`net6.0` / `net8.0` / `net10.0` ｜ 使用方：`Findx.Discovery` 的 `IpHashSelector`
 
 ConsistentHash，主要用来解决分布式系统的数据分区问题；在服务发现的IpHash服务选择器中进行了使用。
 

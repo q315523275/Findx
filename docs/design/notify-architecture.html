@@ -287,7 +287,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 32px 60px;color:#94a3b8;font-siz
 <text x="60" y="872" font-size="11" fill="#b45309" font-weight="600" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">边界：内存队列 + 单次发送 → 进程崩溃时未发送的消息丢失；通道失败只记日志不重试。若要「不丢 + 可重试」，需要在业务侧落库补偿或换持久化队列</text>
 </svg>
       </figure>
-      <figcaption>图 1 · 组件分层与依赖关系（实线为调用，虚线为落库） · <a href="images/通知组件架构.png">原尺寸 PNG</a></figcaption>
+      <figcaption>图 1 · 组件分层与依赖关系（实线为调用，虚线为落库） · <a href="../images/通知组件架构.png">原尺寸 PNG</a></figcaption>
 
       <h3>职责边界</h3>
       <table>
@@ -447,7 +447,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 32px 60px;color:#94a3b8;font-siz
 <text x="60" y="942" font-size="11" fill="#64748b" font-weight="normal" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">★ 两条路径日志语义一致（结果 + 耗时），差异在 CreatedTime：异步是入队时刻，可据此算出排队延迟</text>
 </svg>
       </figure>
-      <figcaption>图 2 · 同步 / 异步 / 降级三条路径与全部分支 · <a href="images/通知发送路径.png">原尺寸 PNG</a></figcaption>
+      <figcaption>图 2 · 同步 / 异步 / 降级三条路径与全部分支 · <a href="../images/通知发送路径.png">原尺寸 PNG</a></figcaption>
 
       <table>
         <tr><th>方式</th><th>调用线程开销</th><th>返回</th><th>适用</th></tr>
@@ -554,7 +554,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 32px 60px;color:#94a3b8;font-siz
 <text x="60" y="714" font-size="10.8" fill="#b45309" font-weight="600" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">★ 结论：日志表是「发送事实账本」，不是「状态机账本」；要看在途与重试，需要额外的队列 / 执行记录表</text>
 </svg>
       </figure>
-      <figcaption>图 3 · 五个通道差异、notify_logs 字段与配置速查 · <a href="images/通知通道与日志.png">原尺寸 PNG</a></figcaption>
+      <figcaption>图 3 · 五个通道差异、notify_logs 字段与配置速查 · <a href="../images/通知通道与日志.png">原尺寸 PNG</a></figcaption>
 
       <h3>日志字段怎么用</h3>
       <ul>

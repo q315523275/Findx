@@ -270,7 +270,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 32px 60px;color:#94a3b8;font-siz
 <text x="60" y="1060" font-size="12.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">链路闭环：到期扫描 → 周期领取（事务）→ 能力匹配投递 → 执行（日志边跑边报）→ 结果回调 → 成功归零 / 失败退避 / 死信隔离</text>
 </svg>
       </figure>
-      <figcaption>图 1 · 组件分层与四类机器间协议（实线 HTTP，虚线数据库读写） · <a href="images/分布式调度架构.png">原尺寸 PNG</a></figcaption>
+      <figcaption>图 1 · 组件分层与四类机器间协议（实线 HTTP，虚线数据库读写） · <a href="../images/分布式调度架构.png">原尺寸 PNG</a></figcaption>
 
       <h3>三方职责</h3>
       <table>
@@ -347,7 +347,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 32px 60px;color:#94a3b8;font-siz
 <text x="1076" y="538" font-size="11.5" fill="#475569" font-weight="normal" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">新增节点只要部署 IJob 实现并开启 WorkerEnabled，心跳上报能力后即可被调度。</text>
 </svg>
       </figure>
-      <figcaption>图 2 · 2 个纯调度节点 + 3 个执行节点 + 1 个 MySQL 库 · <a href="images/分布式调度部署拓扑.png">原尺寸 PNG</a></figcaption>
+      <figcaption>图 2 · 2 个纯调度节点 + 3 个执行节点 + 1 个 MySQL 库 · <a href="../images/分布式调度部署拓扑.png">原尺寸 PNG</a></figcaption>
       <p>典型形态：两台 <b>纯调度节点</b>同构部署、都开 <code>SchedulerEnabled</code>，谁当主由 <code>scheduler_master</code> 租约决定，备节点待命并在主机失联 15s 内接替；<b>执行节点</b>按业务拆分（引物、测序、报表各一台），各自只注册自己部署的 <code>IJob</code>，调度端按 <code>HandlerType</code> 精确匹配后再投递——部署错任务不会"跑到别的机器上"。只有<b>调度节点</b>连库（租约、账本、日志明细都在调度端写）；<b>执行节点不注册任何数据库原语、没有数据库连接</b>，心跳 / 结果 / 日志三件事全部经 <code>ISchedulerMasterChannel</code> 协议上送（当前 HTTP，可换 RPC）。不引入注册中心或消息队列。</p>
       <div class="calm"><strong>最少部署：</strong>1 台机器同时开 <code>SchedulerEnabled</code> 与 <code>WorkerEnabled</code> 即可跑通全部链路；扩到多台时只需复制节点并打开对应开关，账本与日志不需要迁移。</div>
     </section>
@@ -427,7 +427,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 32px 60px;color:#94a3b8;font-siz
 <text x="1068" y="881" font-size="11.5" fill="#475569" font-weight="normal" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">scheduler_worker.Capabilities 决定投给谁</text>
 </svg>
       </figure>
-      <figcaption>图 3 · 三条泳道（调度端 / MySQL / 执行端）的完整时序；虚箭头为返回与读操作 · <a href="images/分布式调度时序.png">原尺寸 PNG</a></figcaption>
+      <figcaption>图 3 · 三条泳道（调度端 / MySQL / 执行端）的完整时序；虚箭头为返回与读操作 · <a href="../images/分布式调度时序.png">原尺寸 PNG</a></figcaption>
       <p>注意顺序：<b>先插入执行行再投递</b>（否则投递成功却无处记账）；<b>结果回调前先补发最后一片日志</b>（否则明细可能缺尾）；<b>CAS 终结先于重试决策</b>（否则重复回调会重复退避）。</p>
     </section>
 
@@ -522,7 +522,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 32px 60px;color:#94a3b8;font-siz
 <text x="60" y="886" font-size="12" fill="#64748b" font-weight="600" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">取值：ExecutionState 1..5（Claimed / Dispatched / Succeeded / Failed / Cancelled）· JobStatus Normal=0 / Paused=1 / Dead=3</text>
 </svg>
       </figure>
-      <figcaption>图 4 · 执行状态迁移与任务侧退避 / 死信（琥珀虚线为退避重试，灰虚线为 kill 与人工放行） · <a href="images/分布式调度状态机.png">原尺寸 PNG</a></figcaption>
+      <figcaption>图 4 · 执行状态迁移与任务侧退避 / 死信（琥珀虚线为退避重试，灰虚线为 kill 与人工放行） · <a href="../images/分布式调度状态机.png">原尺寸 PNG</a></figcaption>
 
       <table class="small">
         <thead><tr><th style="width:140px">迁移</th><th style="width:220px">触发</th><th>条件与结果</th></tr></thead>

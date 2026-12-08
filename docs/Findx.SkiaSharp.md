@@ -1,4 +1,4 @@
-﻿# Findx.SkiaSharp
+# Findx.SkiaSharp
 
 SkiaSharp 组件，基于 `SkiaSharp` 实现与 `Findx.ImageSharp` **等价的图片处理能力**，对外仍然使用 `Findx.Imaging` 中的 `IImageProcessor` / `IVerifyCoder` 接口，业务代码零改动即可切换实现。包括尺寸调整、裁剪、压缩、灰度化、二值化、旋转、翻转、图片合并、绘制文本、图片水印、文字水印以及验证码生成。
 
@@ -29,6 +29,17 @@ services.AddSingleton<IVerifyCoder, SkiaVerifyCoder>();
 两个包注册的是**同一个** `IImageProcessor` 接口。同时引用时后注册的模块生效（模块按 `Order` 排序，两者同为 60，按模块发现顺序），业务上应只启用一个，避免出现“看似切换、实际未生效”的问题。
 
 本包**没有配置节**，所有参数通过 DTO 传入。
+
+> 目录
+>
+> - [图片处理](#图片处理)
+> - [图片元数据](#图片元数据)
+> - [绘制文本与水印](#绘制文本与水印)
+> - [字体](#字体)
+> - [验证码](#验证码)
+> - [资源与内存](#资源与内存)
+> - [部署与性能](#部署与性能)
+> - [示例体验（samples/Findx.WebHost）](#示例体验samplesfindxwebhost)
 
 ## 图片处理
 
@@ -421,9 +432,9 @@ public class CaptchaController : ControllerBase
 
 `samples/Findx.WebHost` 已切换为本包引用，并补齐演示端点与演示页（`wwwroot/demo/index.html`），可一次看全 11 项能力：
 
-![第 1 组：原图 / 缩放 Crop / 缩放 Max / 裁剪 / 压缩 / 灰度 / 二值化](Findx.SkiaSharp示例-1.png)
+![第 1 组：原图 / 缩放 Crop / 缩放 Max / 裁剪 / 压缩 / 灰度 / 二值化](images/Findx.SkiaSharp示例-1.png)
 
-![第 2 组：旋转 / 水平翻转 / 图片合并 / 图片水印 / 文字水印 / 验证码 / 文字绘制](Findx.SkiaSharp示例-2.png)
+![第 2 组：旋转 / 水平翻转 / 图片合并 / 图片水印 / 文字水印 / 验证码 / 文字绘制](images/Findx.SkiaSharp示例-2.png)
 
 > 演示页实拍（输入为自绘 900×600 测试图，含中文、渐变、色条与网格，便于核对插值、灰度权重与文字渲染）。
 > 演示页支持 `?group=0|1` 分组显示，一张截图放 7 项，保证缩略图里的文字与细节仍可辨认。

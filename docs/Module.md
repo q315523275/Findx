@@ -1,4 +1,7 @@
-## 模块化
+# 模块化
+
+> 归属：`Findx` + `Findx.AspNetCore` ｜ 目标框架：`net6.0` / `net8.0` / `net10.0`
+> 本页是模块化专题速查，完整章节（含 `StartupModule` 全部约定）见 [Findx.md#模块化](Findx.md#模块化)。
 
 框架采用模块化的方式进行开发，各个模块独立管理，系统启动时自动扫描所有模块、然后执行各个模块对应初始化方法等。模块需继承StartupModule类，模块包含ConfigureServices、UseModule、OnShutdown等主要方法。
 

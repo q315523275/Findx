@@ -26,6 +26,14 @@ services.AddSingleton<IFontFamilyProvider, FontFamilyProvider>();
 
 本包**没有配置节**，所有参数通过 DTO 传入。
 
+> 目录
+>
+> - [图片处理](#图片处理)
+> - [绘制文本与水印](#绘制文本与水印)
+> - [字体](#字体)
+> - [验证码](#验证码)
+> - [上传即压缩](#上传即压缩)
+
 ## 图片处理
 
 `IImageProcessor` 提供 11 组能力，每组都有 `byte[]` 与 `Stream` 两个重载，共 22 个方法。

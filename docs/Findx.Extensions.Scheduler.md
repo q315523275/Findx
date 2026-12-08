@@ -14,6 +14,28 @@ Findx.Extensions.Scheduler
 
 目标框架 `net6.0` / `net8.0` / `net10.0`。依赖 `Findx`、`Findx.AspNetCore`、`Findx.FreeSql`（数据源 `jobs`）。
 
+> 目录
+>
+> - [与内存版 Jobs 的关系](#与内存版-jobs-的关系)
+> - [架构总览](#架构总览)
+> - [正确性由什么保证](#正确性由什么保证)
+> - [执行状态机](#执行状态机)
+> - [执行记录、执行结果与执行日志](#执行记录执行结果与执行日志)
+> - [超时兜底（换主 / 重启后仍然有效）](#超时兜底换主--重启后仍然有效)
+> - [节点任务清单（能力注册）](#节点任务清单能力注册)
+> - [没有可执行节点时](#没有可执行节点时)
+> - [死信隔离（真正停机，不是继续跑）](#死信隔离真正停机不是继续跑)
+> - [配置项（`Findx:Scheduler`）](#配置项findxscheduler)
+> - [建表](#建表)
+> - [执行历史清理](#执行历史清理)
+> - [扩展开关](#扩展开关)
+> - [管理面 API](#管理面-api)
+> - [机器间协议](#机器间协议)
+> - [执行端为什么没有数据库连接](#执行端为什么没有数据库连接)
+> - [性能（实测）](#性能实测)
+> - [部署要点](#部署要点)
+> - [已知边界（按设计接受）](#已知边界按设计接受)
+
 ## 与内存版 Jobs 的关系
 
 `SchedulerModule` 声明 `[DependsOnModules([typeof(JobModule)])]`，但 `Findx:Jobs:ScheduleType = Distributed` 时 `JobModule` 不注册任何调度 / 执行服务（内存版整体跳过）。
@@ -34,7 +56,7 @@ Findx.Extensions.Scheduler
 
 ![Findx 分布式调度架构](images/分布式调度架构.png)
 
-> 完整图文说明页（带目录、链路、协议、配置）：[scheduler-architecture.html](scheduler-architecture.html)
+> 完整图文说明页（带目录、链路、协议、配置）：[scheduler-architecture.html](design/scheduler-architecture.html)
 
 ![执行状态机与重试 / 死信](images/分布式调度状态机.png)
 

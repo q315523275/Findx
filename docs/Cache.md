@@ -1,5 +1,6 @@
+# 缓存
 
-## 缓存
+> 归属：`Findx` 核心（`ICacheFactory` / `ICacheKeyGenerator`）｜ Redis 实现见 [Findx.Redis.md](Findx.Redis.md) ｜ 目标框架：`net6.0` / `net8.0` / `net10.0`
 
 缓存服务，框架实现本地缓存+Redis缓存，通过缓存工厂ICacheFactory来创建缓存实例接口。
 
