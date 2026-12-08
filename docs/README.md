@@ -94,12 +94,13 @@
 
 | 文档 | 内容 |
 |---|---|
-| [design/workflowcore-architecture-audit.md](design/workflowcore-architecture-audit.md) | 工作流组件架构体检报告（内部评审用，含未修缺陷清单） |
 | [design/scheduler-architecture.html](design/scheduler-architecture.html) | 调度组件图文说明页：目录、链路、协议、配置 |
 | [design/notify-architecture.html](design/notify-architecture.html) | 通知组件图文说明页：3 张架构图 + 通道矩阵 |
 | [design/scheduler-vs-xxljob-perf.html](design/scheduler-vs-xxljob-perf.html) | 调度组件与 XXL-JOB 的性能对比 |
 
 > `design/` 是**过程资料**，不是使用文档：结论可能已过时，以对应包的正文为准。渲染中间产物放在 `design/assets/`。
+>
+> 内部评审记录（架构体检、各类日志与阶段报告）不随仓库分发，仅保留在本地 `docs/.local/`。
 
 ## 附录 A：SQL 脚本
 
