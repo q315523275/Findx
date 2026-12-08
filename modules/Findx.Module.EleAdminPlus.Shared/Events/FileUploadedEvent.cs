@@ -27,10 +27,6 @@ public sealed class FileUploadedEvent: IApplicationEvent, IAsync
         FileKey = fileInfo.Path;
         FileUrl = fileUrl;
         
-        FileType = fileInfo.FileType;
-        FileTypeId = fileInfo.FileTypeId;
-        FileTypeName = fileInfo.FileTypeName;
-        
         OrgId = fileInfo.OrgId;
         OrgName = fileInfo.OrgName;
         Creator = fileInfo.Creator;
@@ -62,22 +58,6 @@ public sealed class FileUploadedEvent: IApplicationEvent, IAsync
     ///     文件网址
     /// </summary>
     public string FileUrl { get; set; }
-    
-    
-    /// <summary>
-    ///     文件类型
-    /// </summary>
-    public int FileType { get; set; }
-    
-    /// <summary>
-    ///     文件类型Id
-    /// </summary>
-    public long? FileTypeId { get; set; }
-    
-    /// <summary>
-    ///     文件类型Id名称
-    /// </summary>
-    public string FileTypeName { get; set; }
     
     /// <summary>
     ///     机构Id

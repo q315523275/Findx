@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Findx.AspNetCore.Mvc;
 using Findx.Data;
 using Findx.Extensions;
+using Findx.Module.EleAdminPlus.Shared.Dtos.File;
 using Findx.Module.EleAdminPlus.Shared.Models;
 using Findx.Module.EleAdminPlus.Shared.ServiceDefaults;
 using Findx.Module.EleAdminPlus.ServiceDefaults;
@@ -31,6 +32,7 @@ public class SysFileController : QueryControllerBase<SysFileInfo, FileSimplifyDt
     private readonly FileThumbnailService _thumbnailService;
     private readonly FileRecordService _recordService;
     private readonly FileUrlBuilder _urlBuilder;
+    private readonly IFileQueryService _queryService;
 
     /// <summary>
     ///     Ctor
@@ -40,14 +42,16 @@ public class SysFileController : QueryControllerBase<SysFileInfo, FileSimplifyDt
     /// <param name="thumbnailService"></param>
     /// <param name="recordService"></param>
     /// <param name="urlBuilder"></param>
+    /// <param name="queryService"></param>
     public SysFileController(IFileUploadService uploadService, FileContentService contentService, FileThumbnailService thumbnailService
-        , FileRecordService recordService, FileUrlBuilder urlBuilder)
+        , FileRecordService recordService, FileUrlBuilder urlBuilder, IFileQueryService queryService)
     {
         _uploadService = uploadService;
         _contentService = contentService;
         _thumbnailService = thumbnailService;
         _recordService = recordService;
         _urlBuilder = urlBuilder;
+        _queryService = queryService;
     }
 
     /// <summary>
@@ -98,7 +102,7 @@ public class SysFileController : QueryControllerBase<SysFileInfo, FileSimplifyDt
         var name = file.FileName;
         await using var stream = file.OpenReadStream();
         return await _uploadService.UploadAsync(stream, file.Length, name, Path.GetExtension(name), file.ContentType
-            , uploadFileDto.FileType, uploadFileDto.FileTypeId, uploadFileDto.FileTypeName, HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
+            , HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
     }
 
     /// <summary>
@@ -134,7 +138,24 @@ public class SysFileController : QueryControllerBase<SysFileInfo, FileSimplifyDt
         var name = !uploadBase64Dto.FileName.IsNullOrWhiteSpace() ? uploadBase64Dto.FileName : $"base64{extension}";
         await using var stream = new MemoryStream(bytes);
         return await _uploadService.UploadAsync(stream, bytes.Length, name, extension, contentType
-            , uploadBase64Dto.FileType, uploadBase64Dto.FileTypeId, uploadBase64Dto.FileTypeName, HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
+            , HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
+    }
+
+    /// <summary>
+    ///     按 Id 集合批量取文件引用信息（业务存 Id 数组后用它回填地址）
+    ///     <para>返回地址按当前请求实时计算，不返回库里的历史快照；缺失或不可见的 Id 会被跳过</para>
+    /// </summary>
+    /// <param name="ids">文件记录 Id 集合，单次上限 200</param>
+    /// <param name="cancellationToken">取消令牌</param>
+    /// <returns>文件引用列表，保持传入顺序</returns>
+    [HttpPost("refs"), Description("批量取文件引用")]
+    public async Task<CommonResult<List<FileRefDto>>> RefsAsync([FromBody] List<long> ids, CancellationToken cancellationToken = default)
+    {
+        if (ids is { Count: > 200 })
+            return CommonResult.Fail<List<FileRefDto>>("file.refs.limit", "单次最多查询 200 个文件");
+
+        var list = await _queryService.GetByIdsAsync(ids ?? [], null, null, cancellationToken);
+        return CommonResult.Success(list);
     }
 
     /// <summary>
@@ -212,8 +233,7 @@ public class SysFileController : QueryControllerBase<SysFileInfo, FileSimplifyDt
     public override async Task<CommonResult<FileSimplifyDto>> Detail(long id, CancellationToken cancellationToken = default)
     {
         var res = await base.Detail(id, cancellationToken);
-        if (res.Data != null)
-            FillUrls([res.Data]);
+        if (res.Data != null) FillUrls([res.Data]);
         return res;
     }
 

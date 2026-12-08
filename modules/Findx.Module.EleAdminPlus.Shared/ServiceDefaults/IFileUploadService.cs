@@ -16,13 +16,10 @@ public interface IFileUploadService
     /// <param name="fileName">原始文件名</param>
     /// <param name="extension">扩展名（含点，允许为空）</param>
     /// <param name="contentType">内容类型</param>
-    /// <param name="fileType">业务文件类型</param>
-    /// <param name="fileTypeId">业务文件类型 Id</param>
-    /// <param name="fileTypeName">业务文件类型名称</param>
     /// <param name="user">当前用户身份（审计与部门字段来源）</param>
     /// <param name="requestScheme">当前请求协议（用于补全对外地址）</param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    Task<CommonResult> UploadAsync(Stream source, long size, string fileName, string extension, string contentType, int fileType, long? fileTypeId
-        , string fileTypeName, ClaimsPrincipal user, string requestScheme, CancellationToken cancellationToken = default);
+    Task<CommonResult> UploadAsync(Stream source, long size, string fileName, string extension, string contentType,
+        ClaimsPrincipal user, string requestScheme, CancellationToken cancellationToken = default);
 }

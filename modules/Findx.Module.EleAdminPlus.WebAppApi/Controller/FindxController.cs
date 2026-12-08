@@ -22,7 +22,7 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 /// </summary>
 [Area("system")]
 [Route("api/[area]/findx")]
-[ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("Findx框架"), Description("Findx框架")]
+[ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-Findx框架信息"), Description("系统-Findx框架信息")]
 [PreAuthorize, DisableAuditing]
 public class FindxController : AreaApiControllerBase
 {

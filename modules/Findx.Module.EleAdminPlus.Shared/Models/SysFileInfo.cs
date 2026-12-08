@@ -48,21 +48,6 @@ public class SysFileInfo: SysEntityBase, IDataDepartment<long>, ISoftDeletable
     public string Extension { get; set; }
     
     /// <summary>
-    ///     文件类型
-    /// </summary>
-    public int FileType { get; set; }
-    
-    /// <summary>
-    ///     文件类型Id
-    /// </summary>
-    public long? FileTypeId { get; set; }
-    
-    /// <summary>
-    ///     文件类型Id名称
-    /// </summary>
-    public string FileTypeName { get; set; }
-    
-    /// <summary>
     ///     机构Id
     /// </summary>
     public long? OrgId { get; set; }

@@ -69,15 +69,12 @@ public class FileUploadService : IFileUploadService, IScopeDependency
     /// <param name="fileName">原始文件名</param>
     /// <param name="extension">扩展名（含点，允许为空）</param>
     /// <param name="contentType">内容类型</param>
-    /// <param name="fileType">业务文件类型</param>
-    /// <param name="fileTypeId">业务文件类型 Id</param>
-    /// <param name="fileTypeName">业务文件类型名称</param>
     /// <param name="user">当前用户身份</param>
     /// <param name="requestScheme">当前请求协议</param>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
-    public async Task<CommonResult> UploadAsync(Stream source, long size, string fileName, string extension, string contentType, int fileType
-        , long? fileTypeId, string fileTypeName, ClaimsPrincipal user, string requestScheme, CancellationToken cancellationToken = default)
+    public async Task<CommonResult> UploadAsync(Stream source, long size, string fileName, string extension, string contentType,
+        ClaimsPrincipal user, string requestScheme, CancellationToken cancellationToken = default)
     {
         if (source == null)
             return CommonResult.Fail("4401", "请选择文件!");
@@ -93,15 +90,15 @@ public class FileUploadService : IFileUploadService, IScopeDependency
         if (!stored.IsSuccess)
             return CommonResult.Fail("storage.put.error", $"文件保存失败：{stored.Error}");
 
-        var result = await SaveRecordAsync(id, stored, fileName, contentType, extension, fileType, fileTypeId, fileTypeName, user, requestScheme, cancellationToken);
+        var result = await SaveRecordAsync(id, stored, fileName, contentType, extension, user, requestScheme, cancellationToken);
         return CommonResult.Success(result);
     }
 
     /// <summary>
     ///     落库并组装对外结果
     /// </summary>
-    private async Task<FileUploadResult> SaveRecordAsync(long id, StoredFile stored, string name, string contentType, string extension, int fileType
-        , long? fileTypeId, string fileTypeName, ClaimsPrincipal user, string requestScheme, CancellationToken cancellationToken)
+    private async Task<FileUploadResult> SaveRecordAsync(long id, StoredFile stored, string name, string contentType, string extension,
+        ClaimsPrincipal user, string requestScheme, CancellationToken cancellationToken)
     {
         var model = new SysFileInfo
         {
@@ -111,10 +108,7 @@ public class FileUploadService : IFileUploadService, IScopeDependency
             Length = stored.Size / 1024,
             Path = stored.Key,
             ContentType = contentType,
-            Extension = extension,
-            FileType = fileType,
-            FileTypeId = fileTypeId,
-            FileTypeName = fileTypeName
+            Extension = extension
         };
 
         model.CheckCreationAudited<SysFileInfo, long>(user);

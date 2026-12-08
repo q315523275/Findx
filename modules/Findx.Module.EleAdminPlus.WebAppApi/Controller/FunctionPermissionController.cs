@@ -23,7 +23,7 @@ namespace Findx.Module.EleAdminPlus.WebAppApi.Controller;
 [ApiController]
 [Area("system")]
 [Route("api/[area]/function-permission")]
-[ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("System-接口权限资源"), Description("接口权限资源")]
+[ApiExplorerSettings(GroupName = "eleAdminPlus"), Tags("系统-接口权限资源"), Description("系统-接口权限资源")]
 [PreAuthorize, DisableAuditing]
 public class FunctionPermissionController : AreaApiControllerBase
 {

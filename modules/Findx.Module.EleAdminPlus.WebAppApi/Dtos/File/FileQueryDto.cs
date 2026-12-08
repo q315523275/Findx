@@ -24,16 +24,4 @@ public class FileQueryDto: SortCondition
     /// </summary>
     [QueryField(FilterOperate = FilterOperate.Equal)]
     public string Creator { set; get; }
-    
-    /// <summary>
-    ///     文件类型
-    /// </summary>
-    [QueryField(FilterOperate = FilterOperate.Equal)]
-    public int? FileType { set; get; }
-    
-    /// <summary>
-    ///     文件类型Id
-    /// </summary>
-    [QueryField(FilterOperate = FilterOperate.Equal)]
-    public long? FileTypeId { set; get; }
 }
