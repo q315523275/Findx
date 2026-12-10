@@ -327,10 +327,10 @@ public class ComponentController: FlwControllerBase
                     if (string.IsNullOrWhiteSpace(req.TargetActorId)) return CommonResult.Fail("400", "转办目标人不能为空");
                     await engine.TransferAsync(req.TaskId, CurrentActor, new FlwCreator(req.TargetActorId, req.TargetActorName), cancellationToken);
                     break;
-                case "addSign":
+                case "addsign":
                     await engine.AddSignAsync(req.TaskId, CurrentActor, req.Actors, cancellationToken);
                     break;
-                case "reduceSign":
+                case "reducesign":
                     if (req.ActorIds == null || req.ActorIds.Count == 0) return CommonResult.Fail("400", "减签人员不能为空");
                     await engine.ReduceSignAsync(req.TaskId, CurrentActor, req.ActorIds, cancellationToken);
                     break;

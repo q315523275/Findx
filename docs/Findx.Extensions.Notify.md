@@ -7,11 +7,13 @@
 > 图文说明
 
 - 完整图文说明页（含目录、3 张内联图）：[`docs/design/notify-architecture.html`](design/notify-architecture.html)
-- 组件架构与装配：![通知组件架构](images/通知组件架构.png)
-- 两条发送路径与分支：![通知发送路径](images/通知发送路径.png)
-- 通道矩阵与日志模型：![通知通道与日志](images/通知通道与日志.png)
+- 组件架构与装配：[通知组件架构](images/通知组件架构.png)
+- 两条发送路径与分支：[通知发送路径](images/通知发送路径.png)
+- 通道矩阵与日志模型：[通知通道与日志](images/通知通道与日志.png)
 
 > Nuget 包引用
+
+
 
 ```
 Findx.Extensions.Notify
@@ -41,10 +43,10 @@ builder.Services.AddFindx().AddModules();   // 自动发现 NotifyModule
 
 ## 同步还是异步
 
-| 方式 | 方法 | 调用线程开销 | 返回 | 适用 |
-|---|---|---|---|---|
-| 异步投递（推荐） | `QueueAsync(message)` | 对象构造 + 一次队列 `TryWrite`，**无网络、无数据库** | 日志编号 `long`（0 表示消息为空） | 业务主流程中的通知 |
-| 同步发送 | `SendAsync(message)` | 一次 HTTP/SMTP 往返（最长 `TimeoutSeconds`）+ 一次日志写库 | `NotifyResult` | 必须立刻知道成败、需要严格顺序 |
+| 方式       | 方法                    | 调用线程开销                                       | 返回                    | 适用              |
+| -------- | --------------------- | -------------------------------------------- | --------------------- | --------------- |
+| 异步投递（推荐） | `QueueAsync(message)` | 对象构造 + 一次队列 `TryWrite`，**无网络、无数据库**          | 日志编号 `long`（0 表示消息为空） | 业务主流程中的通知       |
+| 同步发送     | `SendAsync(message)`  | 一次 HTTP/SMTP 往返（最长 `TimeoutSeconds`）+ 一次日志写库 | `NotifyResult`        | 必须立刻知道成败、需要严格顺序 |
 
 异步路径的完整链路：
 
@@ -116,62 +118,64 @@ flowchart LR
 
 > `Findx:Notify` 通用项
 
-| 配置项 | 默认值 | 说明 |
-|---|---|---|
-| `Enabled` | `true` | 组件总开关，关掉后所有发送直接返回失败 |
-| `TimeoutSeconds` | `10` | 单次发送超时上限，超时收敛成 `NotifyResult.Success=false` |
-| `LogEnabled` | `true` | 是否写 `notify_log`。关掉后不落表（发送行为不变） |
-| `NodeName` | 空 | 写入日志，多实例部署时定位是哪个节点发出的 |
-| `QueueCapacity` | `2048` | 异步队列容量，满时降级同步发送 |
-| `DispatchWorkerCount` | `2` | 后台发送线程数 |
-| `WeCom.Enabled` / `DingTalk.Enabled` / `Email.Enabled` / `WeChat.Enabled` / `WeChatMiniProgram.Enabled` | `false` | 通道开关，必须显式打开 |
+| 配置项                                                                                                     | 默认值     | 说明                                          |
+| ------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------- |
+| `Enabled`                                                                                               | `true`  | 组件总开关，关掉后所有发送直接返回失败                         |
+| `TimeoutSeconds`                                                                                        | `10`    | 单次发送超时上限，超时收敛成 `NotifyResult.Success=false` |
+| `LogEnabled`                                                                                            | `true`  | 是否写 `notify_log`。关掉后不落表（发送行为不变）             |
+| `NodeName`                                                                                              | 空       | 写入日志，多实例部署时定位是哪个节点发出的                       |
+| `QueueCapacity`                                                                                         | `2048`  | 异步队列容量，满时降级同步发送                             |
+| `DispatchWorkerCount`                                                                                   | `2`     | 后台发送线程数                                     |
+| `WeCom.Enabled` / `DingTalk.Enabled` / `Email.Enabled` / `WeChat.Enabled` / `WeChatMiniProgram.Enabled` | `false` | 通道开关，必须显式打开                                 |
 
 通道 `Enabled` 默认 `false`：没显式开启就不注册，调用时返回「通道 xx 未启用」，不会出现"配了参数但开关没开、消息静默丢掉"。
 
 > 企业微信 `Findx:Notify:WeCom`
 
-| 配置项 | 说明 |
-|---|---|
+| 配置项          | 说明                              |
+| ------------ | ------------------------------- |
 | `WebhookUrl` | 群机器人地址。**配了就优先走群机器人**，不需要申请任何权限 |
-| `CorpId` | 企业 ID，应用消息模式必填 |
-| `Secret` | 应用 Secret，应用消息模式必填 |
-| `AgentId` | 应用 AgentId，应用消息模式必填（>0 才生效） |
+| `CorpId`     | 企业 ID，应用消息模式必填                  |
+| `Secret`     | 应用 Secret，应用消息模式必填              |
+| `AgentId`    | 应用 AgentId，应用消息模式必填（>0 才生效）     |
 
-两种模式二选一，`WebhookUrl` 优先级更高。要发给指定成员就用应用消息模式，`NotifyMessage.To` 填企业微信成员账号（多个用数组，内部转成 `a|b`；为空则发全员）。
+|                                                                                        |              |
+| -------------------------------------------------------------------------------------- | ------------ |
+| 两种模式二选一，`WebhookUrl` 优先级更高。要发给指定成员就用应用消息模式，`NotifyMessage.To` 填企业微信成员账号（多个用数组，内部转成 \`a | b\`；为空则发全员）。 |
 
 > 钉钉 `Findx:Notify:DingTalk`
 
-| 配置项 | 说明 |
-|---|---|
-| `WebhookUrl` | 群机器人地址 |
-| `Secret` | 机器人安全设置选「加签」时填，内部按 `HMACSHA256(timestamp + "\n" + secret, secret)` 计算后拼到 URL；为空则不加签 |
+| 配置项          | 说明                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------- |
+| `WebhookUrl` | 群机器人地址                                                                              |
+| `Secret`     | 机器人安全设置选「加签」时填，内部按 `HMACSHA256(timestamp + "\n" + secret, secret)` 计算后拼到 URL；为空则不加签 |
 
 > 邮件 `Findx:Notify:Email` 与 `Findx:Email`
 
-| 配置项 | 说明 |
-|---|---|
-| `IsBodyHtml` | 正文是否按 HTML 发送，`true` 才能用 HTML 排版 |
+| 配置项             | 说明                                                 |
+| --------------- | -------------------------------------------------- |
+| `IsBodyHtml`    | 正文是否按 HTML 发送，`true` 才能用 HTML 排版                   |
 | `Findx:Email:*` | SMTP 主机/端口/账号/密码/SSL/发件人，取自框架 `EmailSenderOptions` |
 
 邮件通道复用 `IEmailSender`：默认实现直连 SMTP；引用 `Findx.MailKit` 模块时自动替换成 MailKit 实现，本组件代码不用改。
 
 > 微信 `Findx:Notify:WeChat`
 
-| 配置项 | 说明 |
-|---|---|
+| 配置项                   | 说明                                         |
+| --------------------- | ------------------------------------------ |
 | `AppId` / `AppSecret` | 公众号凭据，用于换 `access_token`（组件内部缓存，提前 5 分钟失效） |
-| `TemplateId` | 默认模板编号，消息里 `TemplateId` 为空时用它 |
+| `TemplateId`          | 默认模板编号，消息里 `TemplateId` 为空时用它              |
 
 > 微信小程序 `Findx:Notify:WeChatMiniProgram`
 
-| 配置项 | 默认值 | 说明 |
-|---|---|---|
-| `AppId` / `AppSecret` | — | **小程序**后台凭据。与公众号是两套账号，令牌不通用，必须分开填 |
-| `TemplateId` | — | 默认订阅模板编号，消息里 `TemplateId` 为空时用它 |
-| `Page` | 空 | 默认跳转页面（如 `pages/order/detail?id=1`）；消息内 `Page` 优先。为空则卡片无跳转 |
-| `MiniProgramState` | `formal` | 跳转的小程序版本：`formal` 正式版 / `trial` 体验版 / `developer` 开发版。联调期用 `developer` |
-| `Lang` | `zh_CN` | 进入小程序的语言，可选 `zh_CN` / `zh_TW` / `zh_HK` / `en_US` |
-| `TruncateTooLongValue` | `true` | 超长字段自动截断。微信对字段按类型限长，超长直接 47003 拒发 |
+| 配置项                    | 默认值      | 说明                                                                     |
+| ---------------------- | -------- | ---------------------------------------------------------------------- |
+| `AppId` / `AppSecret`  | —        | **小程序**后台凭据。与公众号是两套账号，令牌不通用，必须分开填                                      |
+| `TemplateId`           | —        | 默认订阅模板编号，消息里 `TemplateId` 为空时用它                                        |
+| `Page`                 | 空        | 默认跳转页面（如 `pages/order/detail?id=1`）；消息内 `Page` 优先。为空则卡片无跳转             |
+| `MiniProgramState`     | `formal` | 跳转的小程序版本：`formal` 正式版 / `trial` 体验版 / `developer` 开发版。联调期用 `developer` |
+| `Lang`                 | `zh_CN`  | 进入小程序的语言，可选 `zh_CN` / `zh_TW` / `zh_HK` / `en_US`                      |
+| `TruncateTooLongValue` | `true`   | 超长字段自动截断。微信对字段按类型限长，超长直接 47003 拒发                                      |
 
 ## 快速开始
 
@@ -303,16 +307,17 @@ await _notifySender.QueueAsync(message);
 
 错误码已经翻成可读原因，直接看 `NotifyResult.Message`：
 
-| 错误码 | 组件返回的提示 | 通常原因 |
-|---|---|---|
-| `43101` | 用户未订阅该模板，或一次性订阅额度已用完 | 没授权 / 额度已消费 |
-| `47003` | 模板参数不合法（字段长度/格式/字段名须与模板一致） | 字段名拼错、超长、时间格式不对 |
-| `40037` | template_id 不存在或已删除 | 模板被删或用了公众号的模板号 |
-| `40003` | openid 不合法（须属于本小程序） | 拿了公众号 openid |
-| `41030` | 跳转 page 不存在（须与已发布版本页面一致） | 页面路径写错 / 正式版里没有该页面 |
-| `43108` | 同一用户并发下发，请降低频率 | 并发调用同一 openid |
+| 错误码     | 组件返回的提示                    | 通常原因               |
+| ------- | -------------------------- | ------------------ |
+| `43101` | 用户未订阅该模板，或一次性订阅额度已用完       | 没授权 / 额度已消费        |
+| `47003` | 模板参数不合法（字段长度/格式/字段名须与模板一致） | 字段名拼错、超长、时间格式不对    |
+| `40037` | template_id 不存在或已删除        | 模板被删或用了公众号的模板号     |
+| `40003` | openid 不合法（须属于本小程序）        | 拿了公众号 openid       |
+| `41030` | 跳转 page 不存在（须与已发布版本页面一致）   | 页面路径写错 / 正式版里没有该页面 |
+| `43108` | 同一用户并发下发，请降低频率             | 并发调用同一 openid      |
 
 联调时把 `MiniProgramState` 设成 `developer`，否则 `page` 必须存在于**已发布版本**里，否则 41030。
+
 
 ## 发送日志表 `notify_log`
 
