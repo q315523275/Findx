@@ -8,7 +8,7 @@ Orm-FreeSql 组件，实现 Findx 统一的仓储定义功能，扩展实现逻�
 Findx.FreeSql
 ```
 
-目标框架：`net6.0` / `net8.0` / `net10.0`，底层依赖 `FreeSql 3.5.311`。
+目标框架：`net6.0` / `net8.0` / `net10.0`，底层依赖 `FreeSql 3.5.312`。
 
 > 本包无独立的 DI 扩展方法
 
@@ -51,6 +51,7 @@ services.Replace<IAuditEntityReport, FreeSqlAuditEntityReport>(ServiceLifetime.S
 > - [工作单元与事务](#工作单元与事务)
 > - [Sql 打印与慢 Sql 事件](#sql-打印与慢-sql-事件)
 > - [审计](#审计)
+> - [性能基准](#性能基准)
 
 ## Json 配置
 
@@ -354,3 +355,46 @@ bankcard / bank_card / salt / authorization
 - 不使用实体状态追踪，因此**无法获取实体属性变更之前的值**（`OriginalValue` 未赋值）。
 - 脱敏只作用于 `AuditSqlRaw` 的参数值，实体属性审计（`AuditEntityEntry`）按实体字段走各自的序列化逻辑，敏感字段建议在实体或存储层再做一次过滤。
 - 审计上报组件（`IAuditEntityReport`）在模块启动时从根容器解析并缓存，避免每次 AOP 回调都走 `ServiceLocator`；未注册该组件时按"只记录不持久化"降级。
+
+## 性能基准
+
+包装层相对原生 FreeSql 的额外开销，已用 `benchmark/Findx.Benchmarks` 实测，不是估算。可复现口径与完整结论见 [benchmark/Findx.Benchmarks/README.md](../benchmark/Findx.Benchmarks/README.md)。
+
+PostgreSQL 18 本地回环、FreeSql 3.5.312、.NET 10.0，两侧同 SQL 同结果集，均值单位 µs：
+
+| 场景 | 原生 FreeSql | Findx 仓储 | 差值 |
+| --- | --- | --- | --- |
+| 主键取单条 | 204.4 | 203.7 | −0.3% |
+| Top20 列表 | 246.6 | 247.5 | +0.4% |
+| 分页 1/20（含 Count） | 457.5 | 456.4 | −0.2% |
+| 条件计数 | 238.1 | 238.3 | +0.3% |
+| 单条插入 | 1329 | 1322 | −0.5% |
+| 单条更新 | 2084 | 2064 | −1.0% |
+| 噪声对照（原生 vs 原生） | 215.6 | 214.9 | −0.3% |
+
+差值没有超过噪声对照组，即**包装层无可观测损耗**。原因在实现上：
+
+- 查询方法直接返回 FreeSql 的 `ISelect` / `IQueryable`，只叠加 `AsTable(...)`（未分表时为 no-op）与 `WithTransaction(UnitOfWork?.Transaction)`（无环境事务时传 `null`），不重写表达式树、不额外查询。
+- `CheckInsert` / `CheckUpdate` 只填时间戳与审计字段，不产生额外往返。
+- 实体扩展属性（分表、多租户、审计开关等）走 `SingletonDictionary<Type, EntityExtensionAttribute>` 缓存，不反射。
+- 仓储本身按 Scoped 注册，实测解析 0.37 µs，等价于每请求一次可忽略。
+
+> 真正要衡量的开销
+
+热路径上比包装层更值得关注的是这几个开关，它们各自会多干活：
+
+| 放大项 | 代价 |
+| --- | --- |
+| `PrintSql: true` | 每条 SQL 拼 `StringBuilder` 并写日志 |
+| `AuditEntity` / `AuditSqlRaw` | 逐属性记录变更，`AuditLogs` 还会多一次落库事务 |
+| `[Transactional]` | 每个事务多一轮 `BEGIN` / `COMMIT` 往返 |
+| `Paged(hasTotalRows: true)` | 多一条 `COUNT`，即 457 与 247 的差距来源 |
+
+> 复跑
+
+```bash
+export FINDBENCH_PG="Host=127.0.0.1;Port=5432;Database=postgres;Username=postgres;Password=***"
+dotnet run -c Release --project benchmark/Findx.Benchmarks -- --compare
+```
+
+`--compare` 秒级出表，改完仓储实现跑一次即可；去掉参数走 BenchmarkDotNet 正式口径。

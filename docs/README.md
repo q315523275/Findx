@@ -18,6 +18,7 @@
 | 发通知（企微 / 钉钉 / 邮件 / 公众号） | [Findx.Extensions.Notify.md](Findx.Extensions.Notify.md) | 半天 |
 | 做配置热更新 | [Findx.Configuration.md](Findx.Configuration.md) | 1 小时 |
 | 排查文件服务性能 | [Findx.Storage.LoadTest.md](Findx.Storage.LoadTest.md) | 按需 |
+| 自己跑一遍性能基准 | [Findx.FreeSql.md](Findx.FreeSql.md#性能基准) → `benchmark/Findx.Benchmarks/README.md` | 10 分钟 |
 | 看调度 / 通知的图文说明页 | [design/](design/) 下的 HTML | 随查 |
 
 ## 一、起步与总览
@@ -36,7 +37,7 @@
 
 | 文档 | 内容 | 包 |
 |---|---|---|
-| [Findx.FreeSql.md](Findx.FreeSql.md) | 统一仓储实现、软删除、多租户、多实例、分表分库、工作单元、慢 SQL | `Findx.FreeSql` |
+| [Findx.FreeSql.md](Findx.FreeSql.md) | 统一仓储实现、软删除、多租户、多实例、分表分库、工作单元、慢 SQL、性能基准 | `Findx.FreeSql` |
 
 ## 三、Web 与安全
 

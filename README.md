@@ -305,6 +305,9 @@ dotnet test tests/Findx.UnitTests/Findx.UnitTests.csproj
 
 # 打包（逐个项目输出到指定目录）
 dotnet pack framework/Findx/Findx.csproj -c Release -o ./nupkgs
+
+# 性能基准（需要一个 PostgreSQL，连接串走环境变量 FINDBENCH_PG）
+dotnet run -c Release --project benchmark/Findx.Benchmarks -- --compare
 ```
 
 **版本规则**：`11.1.<年份>.<MMDD>`，一次发布建议统一 bump 全部包，避免依赖版本错配。

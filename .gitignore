@@ -36,3 +36,6 @@ samples/Findx.FileProbeHost/storage/
 # 本地工作记忆与内部记录（不入库）
 .workbuddy/
 docs/.local/
+
+# 基准测试产物
+BenchmarkDotNet.Artifacts/
