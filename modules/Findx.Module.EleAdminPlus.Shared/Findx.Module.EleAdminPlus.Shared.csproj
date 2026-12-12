@@ -6,8 +6,8 @@
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <PackageVersion>11.1.2026.1205</PackageVersion>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>EleAdminPlus 后台的共享契约层：实体、DTO、VO 与接口定义集中在这里，供服务层与 API 层共用，避免类型重复定义。</Description>
+        <PackageTags>eleadmin;shared;dto;contracts;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

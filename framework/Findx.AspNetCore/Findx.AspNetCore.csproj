@@ -4,12 +4,11 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <Nullable>disable</Nullable>
-        <Description>限速、限流、防重提交、内网限定、请求策略、动态API、上传、MVC扩展等</Description>
+        <Description>ASP.NET Core 集成组件：按约定生成控制器的动态 API、CRUD 控制器基类、请求过滤器（限流限速、防重复提交、内网限定、租户、事务）、全局异常处理、CORS、上传与静态资源。</Description>
+        <PackageTags>aspnetcore;webapi;dynamic-api;crud;rate-limiting;idempotent;filter;mvc;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <LangVersion>default</LangVersion>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

@@ -5,10 +5,9 @@
         <Nullable>disable</Nullable>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net9.0;net6.0;net8.0</TargetFrameworks>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>适配 https://eleadmin.com/ saas后端基础模块</Description>
+        <Description>EleAdmin 后台的 MVC 层实现：控制器、路由与视图适配，配合 Shared 契约与核心框架直接跑起权限管理后台。</Description>
+        <PackageTags>eleadmin;admin-backend;mvc;dotnet</PackageTags>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

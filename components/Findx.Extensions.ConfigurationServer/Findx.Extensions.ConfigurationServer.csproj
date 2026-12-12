@@ -6,9 +6,8 @@
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>Findx分布式配置中心扩展服务端</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>配置中心服务端：配置的存储、版本与发布，客户端长轮询拉取，配套 Findx.Configuration 即可自建配置中心。</Description>
+        <PackageTags>configuration;config-server;config-center;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

@@ -1,13 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Description>服务发现-Consul实现</Description>
+        <Description>服务发现的 Consul 实现：把服务注册与健康检查对接到 Consul，配合 Findx.Discovery 的负载均衡策略做客户端调用。</Description>
+        <PackageTags>consul;service-discovery;load-balancer;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

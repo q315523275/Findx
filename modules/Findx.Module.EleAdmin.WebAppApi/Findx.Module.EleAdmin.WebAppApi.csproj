@@ -3,12 +3,11 @@
         <Nullable>disable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <GenerateDocumentationFile>True</GenerateDocumentationFile>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net9.0</TargetFrameworks>
         <RootNamespace>Findx.Module.EleAdmin</RootNamespace>
-        <Description>适配 https://eleadmin.com/ saas后端基础模块</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>EleAdmin 后台的 HTTP API 层：把契约与服务实现暴露为 REST 接口，前端可直接对接。</Description>
+        <PackageTags>eleadmin;admin-backend;webapi;rest-api;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

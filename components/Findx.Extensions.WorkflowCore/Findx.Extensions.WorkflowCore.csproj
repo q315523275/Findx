@@ -6,9 +6,8 @@
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>Findx工作流核心扩展模块（引擎、实体、存储与审批面板服务，不含 HTTP 入口）</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>审批工作流引擎：树形 JSON 定义流程，会签 / 或签 / 顺签 / 并行 / 子流程同一套引擎，内置 9 张表、超时扫描与审批记录，不引入重型 BPM 平台。</Description>
+        <PackageTags>workflow;approval-workflow;bpm;state-machine;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

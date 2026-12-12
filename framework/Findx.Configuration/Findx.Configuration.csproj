@@ -1,12 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Description>配置中心客户端</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>配置中心客户端：长轮询拉取远端配置、本地缓存兜底、配置变更热更新，可对接 Findx.Extensions.ConfigurationServer 自建配置中心。</Description>
+        <PackageTags>configuration;config-center;config-server;hot-reload;dotnet</PackageTags>
         <LangVersion>default</LangVersion>
         <Authors>Findx</Authors>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup Condition=" '$(TargetFramework)' == 'net6.0' ">

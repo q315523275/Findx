@@ -5,10 +5,9 @@
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net9.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <Authors />
-        <Description>适配 https://eleadmin.com/ saas后端基础模块</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>EleAdmin 后台的共享契约层：实体、DTO、VO 与接口定义，供 MVC 层与 Web API 层共用。</Description>
+        <PackageTags>eleadmin;shared;dto;contracts;dotnet</PackageTags>
     </PropertyGroup>
     <ItemGroup>
       <ProjectReference Include="..\..\framework\Findx.FreeSql\Findx.FreeSql.csproj" />

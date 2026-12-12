@@ -5,11 +5,10 @@
         <Nullable>disable</Nullable>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <Description>Swagger在线文档组件,优化中文展示</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>Swagger 在线文档组件：分组、XML 注释中文展示优化、JWT 授权调试、枚举与长整型友好输出，几行配置生成可交互 API 文档。</Description>
+        <PackageTags>swagger;openapi;api-docs;dotnet</PackageTags>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

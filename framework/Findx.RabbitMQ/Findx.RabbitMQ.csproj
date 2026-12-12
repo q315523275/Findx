@@ -3,11 +3,10 @@
     <PropertyGroup>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <Description>RabbitMQ功能增强,属性标注消费、连接池管理、自定义消费等</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>RabbitMQ 增强组件：用特性与接口标注声明式消费、连接与通道池管理、自定义序列化、异常回调，不用手写 Channel 样板代码。</Description>
+        <PackageTags>rabbitmq;message-queue;event-bus;consumer;dotnet</PackageTags>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

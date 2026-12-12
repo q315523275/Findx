@@ -1,13 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Description>Mapster高性能实体映射器</Description>
+        <Description>Mapster 对象映射集成：把映射配置接入框架的自动注入体系，约定扫描一次注册，业务代码直接注入使用。</Description>
+        <PackageTags>mapping;object-mapper;mapster;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
         <LangVersion>default</LangVersion>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

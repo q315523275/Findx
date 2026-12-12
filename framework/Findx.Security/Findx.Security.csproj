@@ -4,11 +4,10 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <Description>自定义认证授权、Token自动续期、自定义权限控制、可配置到接口级别权限等</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>认证授权组件：JWT / Cookie 双模式登录、Token 自动续期、角色与资源权限模型、可配置到接口粒度的权限控制，配合 IFunctionStore 支持动态端点鉴权。</Description>
+        <PackageTags>jwt;authentication;authorization;rbac;permission;security;token;dotnet</PackageTags>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <LangVersion>default</LangVersion>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
     
     <ItemGroup>

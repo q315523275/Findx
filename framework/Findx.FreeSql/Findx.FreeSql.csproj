@@ -2,13 +2,12 @@
 
     <PropertyGroup>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <Description>Orm-FreeSql,逻辑删除、租户隔离、Sql打印、慢Sql事件、仓储、工作单元及单元事件、分表、实体扩展等扩展功能</Description>
+        <Description>基于 FreeSql 的仓储与工作单元实现：统一仓储、单元事件、软删除、多租户、多数据源、分表分库、审计与字段脱敏、慢 SQL 事件、分页与 SQL 打印，全部靠实体标注生效，不做层层包装。</Description>
+        <PackageTags>freesql;orm;repository;unit-of-work;soft-delete;multi-tenant;sharding;sql;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

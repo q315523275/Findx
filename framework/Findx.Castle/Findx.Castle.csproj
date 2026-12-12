@@ -1,12 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>Caslte DynamicProxy</Description>
+        <Description>Castle DynamicProxy 异步 AOP 集成：方法级拦截、异步方法正确 await、按约定扫描注册，审计、缓存、事务这类横切逻辑不用重复写。</Description>
+        <PackageTags>aop;castle;dynamicproxy;interceptor;aspect;dotnet</PackageTags>
         <LangVersion>default</LangVersion>
         <Authors>Findx</Authors>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

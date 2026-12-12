@@ -3,11 +3,10 @@
     <PropertyGroup>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <Description>Microsoft.RulesEngine</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>规则引擎集成（Microsoft.RulesEngine）：把业务判断从代码里抽成 JSON 规则，改规则不用重新发版。</Description>
+        <PackageTags>rules-engine;business-rules;expression;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

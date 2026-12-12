@@ -2,13 +2,12 @@
 
     <PropertyGroup>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <Description>服务发现、本地发现、Http请求、负载算法(最少请求、轮询、随机、Hash)</Description>
+        <Description>服务发现抽象与本地实现：服务注册表、HTTP 调用封装、客户端负载均衡（轮询、随机、最少请求、一致性 Hash），可替换为 Consul 等注册中心。</Description>
+        <PackageTags>service-discovery;load-balancer;client-side-discovery;http-client;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

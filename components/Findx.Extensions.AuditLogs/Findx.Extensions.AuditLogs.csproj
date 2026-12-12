@@ -5,9 +5,8 @@
         <Nullable>disable</Nullable>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <LangVersion>default</LangVersion>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>Findx审计日志保存扩展模块</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>审计日志组件：操作日志落库、字段级变更记录、哈希链完整性校验（可发现记录被篡改），按模块自动接管。</Description>
+        <PackageTags>audit-log;audit-trail;hash-chain;compliance;dotnet</PackageTags>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 

@@ -2,12 +2,11 @@
 
     <PropertyGroup>
         <Nullable>disable</Nullable>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>MassTransit对应NewId使用,生成连续有序Guid,性能比Abp有序Guid快4倍多</Description>
+        <Description>基于 MassTransit NewId 的有序 Guid 生成器：时间有序、索引友好，实测吞吐显著高于常规有序 Guid 实现。</Description>
+        <PackageTags>guid;sequential-guid;newid;identity;performance;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <LangVersion>default</LangVersion>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

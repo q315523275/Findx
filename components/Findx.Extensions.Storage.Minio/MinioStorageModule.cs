@@ -1,15 +1,13 @@
 using System.ComponentModel;
-using Findx.Extensions.Storage.Minio;
 using Findx.Modularity;
 using Findx.Storage;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel.Args;
 
-namespace Findx.Extensions.Storage;
+namespace Findx.Extensions.Storage.Minio;
 
 /// <summary>
 ///     Findx-MinIO 存储组件（配置节 Findx:Storage:Minio）

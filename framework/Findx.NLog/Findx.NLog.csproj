@@ -3,11 +3,10 @@
     <PropertyGroup>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <Description>NLog日志组件包</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>NLog 日志组件：按天分卷、结构化字段、请求链路追踪字段注入，与框架的异常订阅和模块体系打通的即用封装。</Description>
+        <PackageTags>logging;nlog;log;observability;dotnet</PackageTags>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

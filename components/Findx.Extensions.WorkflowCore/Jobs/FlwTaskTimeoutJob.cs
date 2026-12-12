@@ -8,7 +8,7 @@ namespace Findx.Extensions.WorkflowCore.Jobs;
 ///     工作流任务提醒与超时扫描作业
 ///     <para>实现 IJob，由 Findx.Jobs 自动注册；用内存版还是分布式版由宿主配置 Findx:Jobs 决定</para>
 /// </summary>
-[Job(Cron = "0 * * * * ?", Name = "工作流任务超时扫描", Description = "扫描审批任务的临近提醒与到期处理")]
+[Job(Cron = "0 */5 * * * ?", Name = "工作流任务超时扫描", Description = "扫描审批任务的临近提醒与到期处理")]
 public class FlwTaskTimeoutJob : IJob
 {
     private readonly FlwTimeoutHandler _handler;

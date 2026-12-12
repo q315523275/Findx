@@ -8,9 +8,8 @@
         <Authors>Findx</Authors>
         <Company>Findx</Company>
         <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-        <Description>模块化、缓存、Cron、仓储工作单元实体约束、自动注入、图片处理、邮件发送、异常订阅、扩展集合、锁、实体映射、进程消息、指标计数器、认证、序列化、短信、存储、调度任务、验证、应用信息、工具类集合等组件核心库</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>模块化 .NET 后台框架核心库：模块自动装配（AddModules）、依赖注入约定、缓存、Cron、仓储与工作单元、多租户、分布式锁、有序 Id、领域事件与进程消息、对象映射、序列化、工具集。启动类一行 AddFindx().AddModules() 完成注册，业务代码只写业务。</Description>
+        <PackageTags>dotnet;aspnetcore;framework;modular;modular-monolith;repository;unit-of-work;multi-tenant;ddd;dependency-injection;distributed-lock;cron;toolkit;csharp</PackageTags>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">

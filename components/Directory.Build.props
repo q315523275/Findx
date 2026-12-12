@@ -1,0 +1,4 @@
+<Project>
+    <!-- 本目录下全部项目都是可发布 NuGet 包，公共打包元数据见 packaging/Package.props -->
+    <Import Project="$(MSBuildThisFileDirectory)../packaging/Package.props"/>
+</Project>

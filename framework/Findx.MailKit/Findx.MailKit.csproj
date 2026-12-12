@@ -1,13 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Description>MailKit邮件发送器组件包</Description>
+        <Description>基于 MailKit 的邮件发送组件：SMTP 配置化、HTML 模板、附件与抄送密送，抽象成 IMailSender 一处调用。</Description>
+        <PackageTags>email;smtp;mailkit;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
     
     <ItemGroup Condition=" '$(TargetFramework)' == 'net6.0' ">

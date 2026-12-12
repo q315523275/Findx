@@ -3,11 +3,10 @@
     <PropertyGroup>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <Description>Redis通用功能、分布式锁等(StackExchangeRedis)</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>Redis 组件（StackExchange.Redis）：通用读写与批量操作、缓存抽象对接、分布式锁（支持看门狗自动续期），配置即用。</Description>
+        <PackageTags>redis;stackexchange-redis;cache;distributed-lock;dotnet</PackageTags>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
     
     <ItemGroup>

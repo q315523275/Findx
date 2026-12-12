@@ -318,6 +318,7 @@ dotnet run -c Release --project benchmark/Findx.Benchmarks -- --compare
 
 | 项目 | 内容 |
 |---|---|
+| `samples/Findx.QuickStart` | **只用 nuget.org 发布版包**的最小宿主（`PackageReference`，不引用本仓库源码），复制即用 |
 | `samples/Findx.WebHost` | 综合示例：AOP、缓存、映射、消息管道、任务、WebApiClient、RabbitMQ |
 | `samples/Findx.FileProbeHost` | 文件服务独立探针：上传、预览、缩略图、Range 下载、孤儿巡检（含回归脚本） |
 | `samples/SchedulerServer` / `SchedulerWorker` / `SchedulerDemo` | 分布式调度服务端 / 执行端 / 演示 |

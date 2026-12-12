@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>default</LangVersion>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <IsPackable>false</IsPackable>
+        <RootNamespace>Findx.QuickStart</RootNamespace>
+
+        <!-- 固定到 nuget.org 上的已发布版本：升级时只改这一行 -->
+        <FindxVersion>11.1.2026.1204</FindxVersion>
+
+        <!-- 生成 packages.lock.json：还原可复现，也让 GitHub 依赖图能稳定识别 -->
+        <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Findx" Version="$(FindxVersion)"/>
+        <PackageReference Include="Findx.AspNetCore" Version="$(FindxVersion)"/>
+    </ItemGroup>
+
+</Project>

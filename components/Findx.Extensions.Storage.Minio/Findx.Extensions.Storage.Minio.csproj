@@ -7,9 +7,8 @@
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>Findx MinIO 对象存储驱动器（IFileStoreDriver 实现，配合 IFileStore 门面使用）</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>MinIO 对象存储驱动：实现 IFileStoreDriver，与 IFileStore 门面配合，按 fileId 读写文件并返回 ETag 与长度，换存储后端只改配置键。</Description>
+        <PackageTags>minio;object-storage;s3;file-storage;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>
@@ -17,7 +16,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Minio" Version="6.0.5" />
+        <PackageReference Include="Minio" Version="7.0.0" />
     </ItemGroup>
 
 </Project>

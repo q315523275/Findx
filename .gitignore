@@ -18,6 +18,9 @@
 *.ide
 *.lock
 *.props
+# 但仓库内的打包配置必须纳入版本管理（遗漏会导致 CI 打包丢失图标/README/License）
+!**/Directory.Build.props
+!**/Package.props
 *Thumbs.db
 packages/
 bin/

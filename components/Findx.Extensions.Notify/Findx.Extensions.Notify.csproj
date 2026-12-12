@@ -7,9 +7,8 @@
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>Findx消息通知扩展组件（企业微信群机器人/应用消息、钉钉群机器人、SMTP邮件、微信公众号模板消息）</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>消息通知组件：一个 INotifySender 出口打通企业微信群机器人 / 应用消息、钉钉群机器人、SMTP 邮件、微信公众号模板消息与小程序订阅消息，发送记录可查。</Description>
+        <PackageTags>notification;wecom;dingtalk;wechat;sms;email;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

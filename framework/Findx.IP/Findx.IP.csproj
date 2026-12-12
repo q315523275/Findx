@@ -1,13 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Description>基于IP2Region简单封装</Description>
+        <Description>基于 IP2Region 离线库的 IP 归属地解析组件：无需外部接口即可按 IP 取省市区与运营商信息。</Description>
+        <PackageTags>ip;ip2region;geolocation;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
         <LangVersion>default</LangVersion>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>

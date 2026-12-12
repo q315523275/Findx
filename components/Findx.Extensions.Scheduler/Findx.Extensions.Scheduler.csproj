@@ -7,9 +7,8 @@
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
-        <Description>Findx分布式任务调度扩展组件（Master选举 + Worker能力注册 + HTTP分发）</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>分布式任务调度组件：只依赖数据库 + HTTP 即可横向扩 Worker，Master 选举、Worker 能力注册、任务预取窗口、失败重试与死信处理，不引入 Redis / MQ / 注册中心。</Description>
+        <PackageTags>scheduler;distributed-scheduler;job-scheduler;cron;background-job;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

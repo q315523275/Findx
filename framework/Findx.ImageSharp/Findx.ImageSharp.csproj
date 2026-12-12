@@ -1,13 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <Description>图片处理（验证码、缩放、裁剪、压缩、二值化、旋转、翻转、添加图片、添加文字、水印）</Description>
+        <Description>基于 ImageSharp 的图片处理组件：验证码、缩放、裁剪、压缩、二值化、旋转翻转、叠加图片与文字、水印。</Description>
+        <PackageTags>image-processing;captcha;watermark;imagesharp;dotnet</PackageTags>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
         <LangVersion>default</LangVersion>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
     
     <ItemGroup>

@@ -1,0 +1,45 @@
+<Project>
+
+    <!--
+        可发布包的公共打包元数据。
+        由 framework / components / modules 三个目录下的 Directory.Build.props 导入，
+        samples / tests / benchmark 不会引用本文件，因此不受影响。
+
+        一次发布只需要改这里的 <PackageVersion>。
+    -->
+
+    <PropertyGroup>
+        <Authors>Findx</Authors>
+        <Company>Findx</Company>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/q315523275/Findx</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/q315523275/Findx</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+
+        <!-- nuget.org 卡片：图标 + 包内 README -->
+        <PackageIcon>icon.png</PackageIcon>
+        <PackageReadmeFile>README.PACKAGE.md</PackageReadmeFile>
+
+        <!-- 版本号集中管理（沿用 11.1.&lt;年份&gt;.&lt;MMDD&gt; 规则） -->
+        <PackageVersion>11.1.2026.1212</PackageVersion>
+
+        <!-- 让程序集自报版本与包版本对齐，便于用户排查问题时说清用的是哪一版 -->
+        <FileVersion>$(PackageVersion)</FileVersion>
+        <InformationalVersion>$(PackageVersion)</InformationalVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" Visible="false"/>
+        <None Include="$(MSBuildThisFileDirectory)README.PACKAGE.md" Pack="true" PackagePath="\" Visible="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all"/>
+    </ItemGroup>
+
+</Project>

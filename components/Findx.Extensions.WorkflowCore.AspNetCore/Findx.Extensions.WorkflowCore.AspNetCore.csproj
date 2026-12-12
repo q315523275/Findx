@@ -6,9 +6,8 @@
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <PackageVersion>11.1.2026.1205</PackageVersion>
-        <Description>Findx工作流 Web API 扩展模块（依赖 ASP.NET Core）</Description>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
+        <Description>工作流 HTTP 入口：把工作流引擎暴露为 REST API，含审批面板所需的查询、提交、同意、驳回、转办等端点。</Description>
+        <PackageTags>workflow;approval;webapi;rest-api;dotnet</PackageTags>
     </PropertyGroup>
 
     <ItemGroup>

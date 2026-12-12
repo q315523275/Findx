@@ -3,11 +3,10 @@
     <PropertyGroup>
         <Authors>Findx</Authors>
         <Company>Findx</Company>
-        <Description>WebApiClient Http请求接口组件,服务发现、负载均衡、熔断、降级、重试等</Description>
-        <PackageVersion>11.1.2026.1204</PackageVersion>
+        <Description>声明式 HTTP 客户端：接口加特性即调用远端服务，内置服务发现、负载均衡、熔断、降级、重试与超时策略，避免手写 HttpClient 模板代码。</Description>
+        <PackageTags>http-client;api-client;declarative;circuit-breaker;retry;service-discovery;dotnet</PackageTags>
         <LangVersion>default</LangVersion>
         <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
-        <RepositoryUrl>https://github.com/q315523275/findx</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>
