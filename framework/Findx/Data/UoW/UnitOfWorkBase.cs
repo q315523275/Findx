@@ -232,7 +232,8 @@ public abstract class UnitOfWorkBase: IUnitOfWork
     /// <param name="cancellationToken"></param>
     protected virtual async Task OnBeforeCommitAsync(CancellationToken cancellationToken = default)
     {
-        await UnitOfWorkEventDispatcher.ProcessEventAsync(TransactionPhase.BeforeCommit, cancellationToken);
+        if (UnitOfWorkEventDispatcher != null)
+            await UnitOfWorkEventDispatcher.ProcessEventAsync(TransactionPhase.BeforeCommit, cancellationToken);
     }
 
     /// <summary>
@@ -241,7 +242,8 @@ public abstract class UnitOfWorkBase: IUnitOfWork
     /// <param name="cancellationToken"></param>
     protected virtual async Task OnAfterCommitAsync(CancellationToken cancellationToken = default)
     {
-        await UnitOfWorkEventDispatcher.ProcessEventAsync(TransactionPhase.AfterCommit, cancellationToken);
+        if (UnitOfWorkEventDispatcher != null)
+            await UnitOfWorkEventDispatcher.ProcessEventAsync(TransactionPhase.AfterCommit, cancellationToken);
     }
     
     /// <summary>
@@ -250,7 +252,8 @@ public abstract class UnitOfWorkBase: IUnitOfWork
     /// <param name="cancellationToken"></param>
     protected virtual async Task OnAfterRollbackAsync(CancellationToken cancellationToken = default)
     {
-        await UnitOfWorkEventDispatcher.ProcessEventAsync(TransactionPhase.AfterRollback, cancellationToken);
+        if (UnitOfWorkEventDispatcher != null)
+            await UnitOfWorkEventDispatcher.ProcessEventAsync(TransactionPhase.AfterRollback, cancellationToken);
     }
     
     /// <summary>
