@@ -15,11 +15,13 @@ public sealed class FlwSession: IAsyncDisposable
 {
     private readonly FlwStore _store;
     private readonly FlwPostCommitQueue _postCommit = new();
+    private readonly bool _ownsUnitOfWork;
 
-    private FlwSession(FlwStore store, IUnitOfWork unitOfWork)
+    private FlwSession(FlwStore store, IUnitOfWork unitOfWork, bool ownsUnitOfWork)
     {
         _store = store;
         UnitOfWork = unitOfWork;
+        _ownsUnitOfWork = ownsUnitOfWork;
     }
 
     /// <summary>
@@ -36,14 +38,16 @@ public sealed class FlwSession: IAsyncDisposable
     }
 
     /// <summary>
-    ///     开启会话：创建并绑定工作单元
+    ///     开启会话：创建或复用同源工作单元，并记录本次会话是否拥有其释放权
     /// </summary>
     public static async Task<FlwSession> BeginAsync(IUnitOfWorkManager unitOfWorkManager, FlwStore store,
         CancellationToken cancellationToken = default)
     {
+        var existingUnitOfWorks = (await unitOfWorkManager.GetAllUnitOfWorkAsync(cancellationToken)).ToList();
         var unitOfWork = await unitOfWorkManager.GetEntityUnitOfWorkAsync<FlwInstanceInfo>(true, cancellationToken);
+        var ownsUnitOfWork = existingUnitOfWorks.All(x => !ReferenceEquals(x, unitOfWork));
         store.AttachUnitOfWork(unitOfWork);
-        return new FlwSession(store, unitOfWork);
+        return new FlwSession(store, unitOfWork, ownsUnitOfWork);
     }
 
     /// <summary>
@@ -71,15 +75,16 @@ public sealed class FlwSession: IAsyncDisposable
     }
 
     /// <summary>
-    ///     释放：先解绑工作单元再释放，避免已释放的工作单元被同作用域的后续 store 调用复用
+    ///     释放会话：仅创建者释放工作单元，嵌套会话不得回滚或释放外层事务
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        //  必须同时从作用域缓存里摘掉：UnitOfWorkManager 用 TryAdd 缓存工作单元，
-        //  不清缓存的话同一 DI 作用域内下一次流程操作会拿到这个已释放的实例 ——
-        //  轻则抛 Stack empty（还会盖住真实异常），重则事务对象仍非空导致后续写操作不开事务。
-        _store.DetachUnitOfWorkFromScope();
         _store.AttachUnitOfWork(null);
+        if (!_ownsUnitOfWork) return;
+
+        //  只有本次会话创建的工作单元才能从作用域缓存移除并释放。
+        //  嵌套提交只是弹出事务标识，不代表拥有外层事务；若在这里释放共享实例，会把外层业务一起回滚。
+        _store.DetachUnitOfWorkFromScope();
         await UnitOfWork.DisposeAsync();
     }
 
