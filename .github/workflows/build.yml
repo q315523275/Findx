@@ -1,0 +1,107 @@
+name: build-and-publish
+
+# 触发方式：
+#   1) 手动 Run workflow（推荐，版本号在 packaging/Package.props 里改好后手动发）
+#   2) 推 v* 标签，例如 v11.1.2026.1216
+#
+# 不监听 main 的 push：避免改代码就误发版。
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '覆盖包版本（留空则取 packaging/Package.props 中的值）'
+        required: false
+        default: ''
+  push:
+    tags:
+      - 'v*'
+
+# 同一时间只允许一个发布会话，防止并发推到 nuget.org
+concurrency:
+  group: nuget-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    # 必须与 nuget.org 上 Trusted Publishing 策略里登记的 Environment 一致
+    environment: production
+
+    permissions:
+      id-token: write   # 换取 OIDC 令牌，Trusted Publishing 的前提
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # SourceLink 需要完整 git 历史
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Tests
+        run: dotnet test tests/Findx.UnitTests/Findx.UnitTests.csproj -c Release --nologo
+
+      - name: Pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p nupkgs
+
+          version_args=()
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            version_args=(-p:PackageVersion=${{ github.event.inputs.version }})
+          fi
+
+          while IFS= read -r proj; do
+            # Findx.Net 目前只有 csproj、没有任何源码，打出来是空壳包，暂不发布
+            case "$proj" in
+              framework/Findx.Net/*) echo "skip: $proj"; continue ;;
+            esac
+            echo "pack: $proj"
+            dotnet pack "$proj" -c Release -o nupkgs "${version_args[@]}"
+          done < <(find framework components modules -name '*.csproj' | sort)
+
+          echo "--- 产物 ---"
+          ls -la nupkgs
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nupkgs
+          path: nupkgs/*
+
+      # 用 OIDC 换取 1 小时有效的临时 API Key，仓库里不存任何长期密钥
+      - name: NuGet login (OIDC to temp API key)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: q315523275   # nuget.org 个人资料名，不是邮箱
+
+      - name: Push packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in nupkgs/*.nupkg; do
+            echo "push: $f"
+            dotnet nuget push "$f" \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
+
+      - name: Push symbols
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in nupkgs/*.snupkg; do
+            echo "push symbols: $f"
+            dotnet nuget push "$f" \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
