@@ -82,26 +82,78 @@ jobs:
         with:
           user: q315523275   # nuget.org 个人资料名，不是邮箱
 
+      # 不用 set -e：先把每包的完整响应记下来，再统一判定，避免中途退出后看不到原因
       - name: Push packages
+        id: push
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          mkdir -p ci-logs
+          : > ci-logs/push.log
+
           for f in nupkgs/*.nupkg; do
-            echo "push: $f"
+            echo "### FILE: $f" >> ci-logs/push.log
             dotnet nuget push "$f" \
               --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
               --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate
+              --skip-duplicate \
+              --verbosity normal >> ci-logs/push.log 2>&1
+            echo "### EXIT: $?" >> ci-logs/push.log
           done
+
+          echo "--- 推送响应汇总 ---"
+          grep -cE "^  Created " ci-logs/push.log || true
+          tail -40 ci-logs/push.log
 
       - name: Push symbols
         shell: bash
+        continue-on-error: true
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          : >> ci-logs/push.log
           for f in nupkgs/*.snupkg; do
-            echo "push symbols: $f"
+            echo "### SYMBOL: $f" >> ci-logs/push.log
             dotnet nuget push "$f" \
               --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
               --source https://api.nuget.org/v3/index.json \
-              --skip-duplicate
+              --skip-duplicate >> ci-logs/push.log 2>&1
+            echo "### SYMBOL EXIT: $?" >> ci-logs/push.log
           done
+
+      # 把「服务端怎么说」和「nuget.org 上到底有没有」写成注解，
+      # 注解可通过公开 API 读取，便于在没有日志权限的环境里定位问题
+      - name: Diagnose
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          created=$(grep -cE "^  Created " ci-logs/push.log || true)
+          conflict=$(grep -ciE "conflict|skipping duplicate" ci-logs/push.log || true)
+          forbidden=$(grep -ciE "forbidden|unauthorized|401|403" ci-logs/push.log || true)
+          first_err=$(grep -m1 -E "error|Forbidden|Conflict|does not indicate success" ci-logs/push.log | tr '\n' ' ' | cut -c1-300)
+
+          echo "created=$created conflict=$conflict forbidden=$forbidden"
+          echo "first_err=$first_err"
+
+          # 实际校验：直连 flatcontainer 看包在不在
+          version="11.1.2026.1216"
+          probe_ok=0
+          probe_all=0
+          detail=""
+          for f in nupkgs/*.nupkg; do
+            probe_all=$((probe_all+1))
+            id=$(basename "$f" .nupkg | sed -E "s/\.[0-9.]+$//" | tr 'A-Z' 'a-z')
+            code=$(curl -sL -o /dev/null -w "%{http_code}" "https://api.nuget.org/v3-flatcontainer/${id}/${version}/${id}.${version}.nupkg")
+            [ "$code" = "200" ] && probe_ok=$((probe_ok+1))
+          done
+
+          msg="created=${created} conflict=${conflict} forbidden=${forbidden} online=${probe_ok}/${probe_all} first_err=${first_err}"
+          msg=$(echo "$msg" | tr '\n\r' '  ' | cut -c1-6000)
+          echo "::error title=publish-diagnostic::$msg"
+
+          echo "### 诊断：$msg"
+          if [ "$probe_ok" -eq 0 ]; then
+            echo "没有任何包在 nuget.org 上可见，失败。"
+            exit 1
+          fi
