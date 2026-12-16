@@ -33,9 +33,19 @@
         <InformationalVersion>$(PackageVersion)</InformationalVersion>
     </PropertyGroup>
 
+    <!--
+        包内 README：优先使用 packaging/readmes/<包名>/README.PACKAGE.md（每包独立内容），
+        没有时回退到共享的 packaging/README.PACKAGE.md。
+        文件放在 packaging 目录下而不是项目目录内，避免与 SDK 默认 None 项重复。
+    -->
+    <PropertyGroup>
+        <_FindxPackageReadme>$(MSBuildThisFileDirectory)readmes/$(MSBuildProjectName)/README.PACKAGE.md</_FindxPackageReadme>
+        <_FindxPackageReadme Condition="!Exists('$(_FindxPackageReadme)')">$(MSBuildThisFileDirectory)README.PACKAGE.md</_FindxPackageReadme>
+    </PropertyGroup>
+
     <ItemGroup>
         <None Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" Visible="false"/>
-        <None Include="$(MSBuildThisFileDirectory)README.PACKAGE.md" Pack="true" PackagePath="\" Visible="false"/>
+        <None Include="$(_FindxPackageReadme)" Pack="true" PackagePath="\" Visible="false"/>
     </ItemGroup>
 
     <ItemGroup>
