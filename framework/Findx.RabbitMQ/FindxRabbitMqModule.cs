@@ -1,7 +1,13 @@
-﻿using System;
-using System.ComponentModel;
+﻿using System.ComponentModel;
+using System;
 using Findx.Extensions;
 using Findx.Modularity;
+using Findx.RabbitMQ.Abstractions;
+using Findx.RabbitMQ.Consumer;
+using Findx.RabbitMQ.Options;
+using Findx.RabbitMQ.Pool;
+using Findx.RabbitMQ.Publisher;
+using Findx.RabbitMQ.Serialization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

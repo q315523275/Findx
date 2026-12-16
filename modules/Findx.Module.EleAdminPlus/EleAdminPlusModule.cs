@@ -4,12 +4,9 @@ using Findx.Extensions;
 using Findx.Modularity;
 using Findx.Module.EleAdminPlus.ServiceDefaults;
 using Findx.Security;
-using Findx.Security.Authorization;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using AspNetAuthorizationOptions = Microsoft.AspNetCore.Authorization.AuthorizationOptions;
 
 namespace Findx.Module.EleAdminPlus;
 

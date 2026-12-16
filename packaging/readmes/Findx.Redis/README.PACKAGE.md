@@ -3,7 +3,7 @@
 Redis 组件：基于 StackExchange.Redis 实现统一缓存操作、分布式锁与多实例客户端，提供约 130 个 `IRedisClient` 方法。
 
 - 目标框架：`net6.0` / `net8.0` / `net10.0`
-- 底层依赖：StackExchange.Redis（net6.0 为 3.1.31，net8.0 / net10.0 为 3.2.0）
+- 底层依赖：StackExchange.Redis 3.5.0
 - 许可证：MIT
 
 ## 安装

@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Findx.DependencyInjection;
 using Findx.Extensions;
-using Findx.RabbitMQ;
+using Findx.RabbitMQ.Attributes;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Findx.WebHost.RabbitMQ;

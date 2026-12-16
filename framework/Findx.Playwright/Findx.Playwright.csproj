@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <Description>基于 Playwright 的 HTML 转 PDF 组件：单例浏览器、隔离 BrowserContext、并发与超时可控、输出原子写入，用于替换 Findx.DinkToPdf。</Description>
+        <PackageTags>pdf;html-to-pdf;playwright;chromium;report;dotnet</PackageTags>
+        <Authors>Findx</Authors>
+        <Company>Findx</Company>
+        <LangVersion>default</LangVersion>
+        <TargetFrameworks>net6.0;net8.0;net10.0</TargetFrameworks>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Findx\Findx.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Playwright" Version="1.66.0" />
+    </ItemGroup>
+
+</Project>

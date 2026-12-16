@@ -5,6 +5,7 @@ using Findx.Extensions;
 using Findx.Module.EleAdminPlus.Shared.Dtos.File;
 using Findx.Module.EleAdminPlus.Shared.Models;
 using Findx.Module.EleAdminPlus.Shared.ServiceDefaults;
+using Findx.Setting;
 using Findx.Utilities;
 
 namespace Findx.Module.EleAdminPlus.ServiceDefaults;
@@ -19,14 +20,21 @@ public class FileQueryService : IFileQueryService, IScopeDependency
     private readonly FileUrlBuilder _urlBuilder;
 
     /// <summary>
+    ///     可见性校验配置（租户/机构是否校验）
+    /// </summary>
+    private readonly FileAccessOptions _accessOptions;
+
+    /// <summary>
     ///     Ctor
     /// </summary>
     /// <param name="repo"></param>
     /// <param name="urlBuilder"></param>
-    public FileQueryService(IRepository<SysFileInfo, long> repo, FileUrlBuilder urlBuilder)
+    /// <param name="settingProvider"></param>
+    public FileQueryService(IRepository<SysFileInfo, long> repo, FileUrlBuilder urlBuilder, ISettingProvider settingProvider)
     {
         _repo = repo;
         _urlBuilder = urlBuilder;
+        _accessOptions = FileAccessOptions.FromSetting(settingProvider);
     }
 
     /// <summary>
@@ -45,11 +53,11 @@ public class FileQueryService : IFileQueryService, IScopeDependency
         var idList = ids.Distinct().ToList();
         var records = await _repo.SelectAsync(x => idList.Contains(x.Id), cancellationToken: cancellationToken);
 
-        //  可见性：传了身份就按租户+部门过滤，与按 Id 读取端点口径一致
+        //  可见性：传了身份就按配置过滤（默认租户+机构），与按 Id 读取端点口径一致
         var visible = new Dictionary<long, SysFileInfo>();
         foreach (var record in records)
         {
-            if (user != null && !FileAccessPolicy.CanAccess(record, user.Identity as ClaimsIdentity))
+            if (user != null && !FileAccessPolicy.CanAccess(record, user.Identity as ClaimsIdentity, _accessOptions))
                 continue;
 
             visible[record.Id] = record;

@@ -8,7 +8,7 @@ Redis 组件，基于 StackExchange.Redis 实现公共缓存组件，实现 `IRe
 Findx.Redis
 ```
 
-目标框架：`net6.0` / `net8.0` / `net10.0`，底层依赖 `StackExchange.Redis`（net6.0 为 3.1.31，net8.0/net10.0 为 3.2.0）。
+目标框架：`net6.0` / `net8.0` / `net10.0`，统一依赖 `StackExchange.Redis 3.5.0`（net6.0 使用其 netstandard2.0 资产）。
 
 > 本包无独立的 DI 扩展方法
 

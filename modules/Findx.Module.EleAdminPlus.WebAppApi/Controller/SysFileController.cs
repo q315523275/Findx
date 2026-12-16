@@ -149,12 +149,12 @@ public class SysFileController : QueryControllerBase<SysFileInfo, FileSimplifyDt
     /// <param name="cancellationToken">取消令牌</param>
     /// <returns>文件引用列表，保持传入顺序</returns>
     [HttpPost("refs"), Description("批量取文件引用")]
-    public async Task<CommonResult<List<FileRefDto>>> RefsAsync([FromBody] List<long> ids, CancellationToken cancellationToken = default)
+    public async Task<CommonResult<List<FileRefDto>>> RefsAsync([FromBody, CollectionSize(Min = 1)] List<long> ids, CancellationToken cancellationToken = default)
     {
         if (ids is { Count: > 200 })
             return CommonResult.Fail<List<FileRefDto>>("file.refs.limit", "单次最多查询 200 个文件");
 
-        var list = await _queryService.GetByIdsAsync(ids ?? [], null, null, cancellationToken);
+        var list = await _queryService.GetByIdsAsync(ids ?? [], HttpContext.User, HttpContext.Request.Scheme, cancellationToken);
         return CommonResult.Success(list);
     }
 

@@ -829,7 +829,7 @@ var pdf = await _pdfConverter.ConvertAsync("<html><body><h1>报表</h1></body></
 return File(pdf, "application/pdf");
 ```
 
-实现在 `Findx.DinkToPdf`。
+实现在 `Findx.Playwright`。
 
 ## Redis 接口
 
@@ -1265,7 +1265,7 @@ byte[] bin = await ProcessX.StartReadBinaryAsync("cat", "/etc/hosts");
 | `IEmailSender` | `DefaultEmailSender`（SmtpClient） | `Findx.MailKit` |
 | `ISmsSender` | `NullSmsSender`（只打日志） | 需自行实现 |
 | `IImageProcessor` / `IVerifyCoder` | 无 | `Findx.ImageSharp` / `Findx.SkiaSharp` |
-| `IPdfConverter` | 无 | `Findx.DinkToPdf` |
+| `IPdfConverter` | 无 | `Findx.Playwright` |
 | `IObjectMapper` | 无 | `Findx.Mapster` |
 | `IRulesEngineClient` | 无 | `Findx.RulesEngine` |
 | `IIpGeolocation` | `NullIpGeolocation`（抛异常） | `Findx.IP` |

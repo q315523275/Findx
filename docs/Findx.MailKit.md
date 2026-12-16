@@ -8,7 +8,7 @@ MailKit 邮件发送器组件，基于 MailKit 实现邮件的发送功能，重
 Findx.MailKit
 ```
 
-目标框架：`net6.0` / `net8.0` / `net10.0`，底层依赖 `MailKit`（net6.0 为 4.8.0，net8.0/net10.0 为 4.17.0）。
+目标框架：`net6.0` / `net8.0` / `net10.0`，统一依赖 `MailKit 5.1.0`（net6.0 使用其 netstandard2.1 资产）。
 
 ## 装配方式
 

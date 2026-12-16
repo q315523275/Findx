@@ -271,3 +271,18 @@ await consumer.UnbindAsync("order.created", ct);
 - `fanout` 交换机下 `RoutingKey` 需为空字符串。
 - `RabbitMqPublisher.PublishAsync` 走默认连接，无 `connectionName` 参数。
 - 消费者按队列分组，同一队列的多个消费方法共用一个通道。
+
+## 结构说明
+
+| 文件夹 / 命名空间 | 文件 | 内容 |
+|---|---|---|
+| `.`（`Findx.RabbitMQ`） | `FindxRabbitMqModule.cs` | 模块装配入口 |
+| `Abstractions`（`Findx.RabbitMQ.Abstractions`） | `IConnectionPool.cs` / `IChannelPool.cs` / `IChannelAccessor.cs` / `IRabbitMqPublisher.cs` / `IRabbitMqConsumer.cs` / `IRabbitMqConsumerFactory.cs` / `IRabbitMqSerializer.cs` / `IRabbitConsumerBuilder.cs` / `IRabbitConsumerFinder.cs` | 对外接口扩展点 |
+| `Attributes`（`Findx.RabbitMQ.Attributes`） | `RabbitListenerAttribute.cs` / `RabbitConsumerAttribute.cs` | 消费者类级与方法级标记特性 |
+| `Options`（`Findx.RabbitMQ.Options`） | `FindxRabbitMqOptions.cs` / `RabbitMqConnections.cs` / `ExchangeDeclareConfiguration.cs` / `QueueDeclareConfiguration.cs` | 配置选项与交换机/队列声明模型 |
+| `Pool`（`Findx.RabbitMQ.Pool`） | `ConnectionPool.cs` / `ChannelPool.cs` | 连接缓存复用与虚拟通道独占池 |
+| `Serialization`（`Findx.RabbitMQ.Serialization`） | `DefaultRabbitMqSerializer.cs` | 默认 JSON 消息序列化器 |
+| `Consumer`（`Findx.RabbitMQ.Consumer`） | `RabbitConsumerBuilder.cs` / `RabbitConsumerBuildWorker.cs` / `RabbitConsumerFinder.cs` / `RabbitMqConsumer.cs` / `RabbitMqConsumerFactory.cs` / `ConsumerExecutorDescriptor.cs` | 消费者扫描发现、后台装配、消息接收与自动重连 |
+| `Publisher`（`Findx.RabbitMQ.Publisher`） | `RabbitMqPublisher.cs` | 消息发布 |
+
+根命名空间 `Findx.RabbitMQ` 仅保留 `FindxRabbitMqModule`（模块装配入口）；其余类型按文件夹归入对应子命名空间。业务代码使用特性与发布接口时需显式引入 `Findx.RabbitMQ.Attributes`、`Findx.RabbitMQ.Abstractions`。

@@ -13,16 +13,9 @@
         <ProjectReference Include="..\Findx\Findx.csproj" />
     </ItemGroup>
 
-    <ItemGroup Condition=" '$(TargetFramework)' == 'net6.0' ">
-        <PackageReference Include="StackExchange.Redis" Version="3.1.31" />
-    </ItemGroup>
-
-    <ItemGroup Condition=" '$(TargetFramework)' == 'net8.0' ">
-        <PackageReference Include="StackExchange.Redis" Version="3.2.0" />
-    </ItemGroup>
-
-    <ItemGroup Condition=" '$(TargetFramework)' == 'net10.0' ">
-        <PackageReference Include="StackExchange.Redis" Version="3.2.0" />
+    <ItemGroup>
+        <!-- StackExchange.Redis 3.5.0 提供 net10.0/net8.0/netstandard2.0 资产，net6.0 通过 netstandard2.0 统一引用，无需按 TFM 分版本 -->
+        <PackageReference Include="StackExchange.Redis" Version="3.5.0" />
     </ItemGroup>
 
 </Project>

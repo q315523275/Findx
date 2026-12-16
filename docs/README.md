@@ -83,7 +83,7 @@
 | [Findx.Castle.md](Findx.Castle.md) | 异步 AOP 的封装与使用 | `Findx.Castle` |
 | [Findx.Mapster.md](Findx.Mapster.md) | 对象映射 | `Findx.Mapster` |
 | [Findx.NLog.md](Findx.NLog.md) | 日志输出与内置配置 | `Findx.NLog` |
-| [Findx.DinkToPdf.md](Findx.DinkToPdf.md) | HTML 转 PDF，内嵌 wkhtmltox | `Findx.DinkToPdf` |
+| [Findx.Playwright.md](Findx.Playwright.md) | HTML/URL 转 PDF、截图、抓取与网页自动化（Playwright 底层，替代并归档 Findx.DinkToPdf） | `Findx.Playwright` |
 | [Findx.ImageSharp.md](Findx.ImageSharp.md) | 缩放 / 裁剪 / 压缩 / 灰度 / 水印 / 验证码 | `Findx.ImageSharp` |
 | [Findx.SkiaSharp.md](Findx.SkiaSharp.md) | 与 ImageSharp 等价的能力，含中文文字渲染 | `Findx.SkiaSharp` |
 | [Findx.RulesEngine.md](Findx.RulesEngine.md) | 规则校验、注册、执行 | `Findx.RulesEngine` |

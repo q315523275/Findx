@@ -137,7 +137,10 @@ jobs:
           echo "first_err=$first_err"
 
           # 实际校验：直连 flatcontainer 看包在不在
-          version="11.1.2026.1216"
+          version="${{ github.event.inputs.version }}"
+          if [ -z "$version" ]; then
+            version=$(sed -n 's:.*<PackageVersion>\(.*\)</PackageVersion>.*:\1:p' packaging/Package.props | head -1)
+          fi
           probe_ok=0
           probe_all=0
           detail=""

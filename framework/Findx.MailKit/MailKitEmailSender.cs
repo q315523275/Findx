@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Findx.Email;
 using Findx.Extensions;
+using MailKit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit.Utils;
@@ -54,16 +55,16 @@ public class MailKitEmailSender : EmailSenderBase
         using var message = mail.ToMimeMessage(); // 中文支持 MimeMessage.CreateFromMailMessage(mail);
         message.MessageId = MimeUtils.GenerateMessageId();
 
-        using var client = new SmtpClient();
+        await using var client = new SmtpClient();
 
         client.ServerCertificateValidationCallback = (s, c, h, e) => !options.EnableSslIgnoreCertificate || e == SslPolicyErrors.None;
-        client.MessageSent += (s, e) => { _logger.LogDebug($"发送邮件到“{e.Message.To.JoinAsString(",")}”，标题：{e.Message.Subject}，结果：{e.Response}"); };
+        client.MessageSent += (s, e) => { _logger.LogDebug($"发送邮件到“{e.Message.To.JoinAsString(",")}”，标题：{e.Message.Subject}，结果：{e.ResponseText}"); };
 
         await client.ConnectAsync(options.Host, options.Port, options.EnableSsl, token);
         await client.AuthenticateAsync(options.UserName, options.Password, token);
         try
         {
-            await client.SendAsync(message, token);
+            await client.SendAsync(new SendRequest(message), token);
         }
         finally
         {
@@ -81,10 +82,10 @@ public class MailKitEmailSender : EmailSenderBase
         //  发送前一次性快照配置，整批使用同一快照
         var options = EmailSenderOptions;
 
-        using var client = new SmtpClient();
+        await using var client = new SmtpClient();
 
         client.ServerCertificateValidationCallback = (s, c, h, e) => !options.EnableSslIgnoreCertificate || e == SslPolicyErrors.None;
-        client.MessageSent += (s, e) => { _logger.LogDebug($"发送邮件到“{e.Message.To.JoinAsString(",")}”，标题：{e.Message.Subject}，结果：{e.Response}"); };
+        client.MessageSent += (s, e) => { _logger.LogDebug($"发送邮件到“{e.Message.To.JoinAsString(",")}”，标题：{e.Message.Subject}，结果：{e.ResponseText}"); };
 
         await client.ConnectAsync(options.Host, options.Port, options.EnableSsl, cancellationToken);
         await client.AuthenticateAsync(options.UserName, options.Password, cancellationToken);
@@ -96,7 +97,7 @@ public class MailKitEmailSender : EmailSenderBase
                 {
                     using var mailMessage = message.ToMimeMessage(); // 中文支持 MimeMessage.CreateFromMailMessage(message);
                     mailMessage.MessageId = MimeUtils.GenerateMessageId();
-                    await client.SendAsync(mailMessage, cancellationToken);
+                    await client.SendAsync(new SendRequest(mailMessage), cancellationToken);
                 }
                 catch (Exception ex)
                 {

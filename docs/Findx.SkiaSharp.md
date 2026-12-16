@@ -8,7 +8,7 @@ SkiaSharp 组件，基于 `SkiaSharp` 实现与 `Findx.ImageSharp` **等价的�
 Findx.SkiaSharp
 ```
 
-目标框架：`net6.0` / `net8.0` / `net10.0`，底层依赖 `SkiaSharp 3.119.4`。
+目标框架：`net6.0` / `net8.0` / `net10.0`，底层依赖 `SkiaSharp 4.159.0`。
 
 > 装配方式
 
@@ -395,7 +395,7 @@ public class CaptchaController : ControllerBase
 `SkiaSharp` 包只带 macOS / Win32 原生库，**Linux 必须额外引用原生资源包**：
 
 ```xml
-<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
 <!-- 或带系统字体/依赖的完整版：SkiaSharp.NativeAssets.Linux -->
 ```
 

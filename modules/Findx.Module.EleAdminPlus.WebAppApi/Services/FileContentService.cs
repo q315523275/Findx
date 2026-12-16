@@ -35,6 +35,11 @@ public class FileContentService : IScopeDependency
     private readonly bool _redirectPreview;
 
     /// <summary>
+    ///     按 Id 读取时的可见性校验配置（租户/机构是否校验）
+    /// </summary>
+    private readonly FileAccessOptions _accessOptions;
+
+    /// <summary>
     ///     Ctor
     /// </summary>
     /// <param name="fileStore"></param>
@@ -48,6 +53,7 @@ public class FileContentService : IScopeDependency
         _eventBus = eventBus;
         _servePrefixes = FileServePathPolicy.NormalizePrefixes(settingProvider.GetValue<string>("Findx:Storage:Folder:ServePrefixes"));
         _redirectPreview = settingProvider.GetValue<bool?>("Findx:Storage:Minio:RedirectPreview") ?? false;
+        _accessOptions = FileAccessOptions.FromSetting(settingProvider);
     }
 
     /// <summary>
@@ -121,7 +127,7 @@ public class FileContentService : IScopeDependency
             return NotFound();
 
         //  越权一律按"不存在"返回，避免通过状态码探测他人文件
-        if (!FileAccessPolicy.CanAccess(record, context.User.Identity as System.Security.Claims.ClaimsIdentity))
+        if (!FileAccessPolicy.CanAccess(record, context.User.Identity as System.Security.Claims.ClaimsIdentity, _accessOptions))
             return NotFound();
 
         var key = record.Path;

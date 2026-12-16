@@ -3,7 +3,7 @@
 MailKit 邮件发送组件：替换核心包基于 `System.Net.Mail.SmtpClient` 的默认实现，支持 SSL / OAuth2 / STARTTLS 并处理中文邮件编码。
 
 - 目标框架：`net6.0` / `net8.0` / `net10.0`
-- 底层依赖：MailKit（net6.0 为 4.8.0，net8.0 / net10.0 为 4.17.0）
+- 底层依赖：MailKit 5.1.0
 - 许可证：MIT
 
 ## 安装

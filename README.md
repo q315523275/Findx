@@ -243,7 +243,7 @@ var refs = await _fileQueryService.GetByIdsAsync(photoIds, HttpContext.User, Htt
 | `Findx.Mapster` | 对象映射 |
 | `Findx.Swagger` | 在线接口文档 |
 | `Findx.ImageSharp` / `Findx.SkiaSharp` | 图片处理与验证码（SkiaSharp 支持中文字形回退） |
-| `Findx.DinkToPdf` | HTML 转 PDF，内嵌 wkhtmltox |
+| `Findx.Playwright` | HTML 转 PDF（Playwright），可扩展浏览器自动化能力 |
 | `Findx.Guids.NewId` | 有序 Guid |
 | `Findx.IP` | IP 归属地解析 |
 | `Findx.RulesEngine` | 规则引擎 |

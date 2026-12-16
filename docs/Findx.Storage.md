@@ -94,7 +94,7 @@
 | 端点 | 鉴权 | 说明 |
 |---|---|---|
 | `POST /api/system/file/upload` | 是 | 返回 `Url`（键地址，供 `<img>`）、`DownloadUrl`（ID 端点）、`Thumbnail`（键地址） |
-| `GET /api/system/file/{id}` | 是 | 按记录 Id 读取：租户 + 部门判定，越权 404；`ETag`/`If-None-Match` → 304；`Range` → 206（驱动器实现 `IFileRangeReader` 时走真区间读取，否则降级整段 200）；HTML/SVG 强制下载 |
+| `GET /api/system/file/{id}` | 是 | 按记录 Id 读取：按 `Findx:Storage:Access` 配置判定租户/机构（默认都校验），越权 404；`ETag`/`If-None-Match` → 304；`Range` → 206（驱动器实现 `IFileRangeReader` 时走真区间读取，否则降级整段 200）；HTML/SVG 强制下载 |
 | `GET /api/system/file/{id}?download=true` | 是 | 附件下载 |
 | `GET /api/system/file/preview/{**path}` | 否 | 历史键地址，受 `ServePrefixes` 白名单保护 |
 | `GET /api/system/file/download/{**path}` | 否 | 同上，`attachment` 输出 |
@@ -103,6 +103,34 @@
 | `POST /api/system/file-ops/orphan/clean` | 是 | 超级管理员。清理孤儿键，四重门：`Orphan:Enabled=true` + 请求显式 `confirm=true` + 仅系统生成键 + 单次 `MaxDelete` 限流 |
 
 上传（含 `upload/base64`）统一返回 `FileUploadResult`：`FileId`（CLR `long`，JSON 输出为字符串，框架 `AspNetCoreModule` 默认注册 `LongStringJsonConverter`，宿主无需重复配置）、`Id`（同值字符串）、`Name` / `FileName`、`Path`（存储键）、`Size`（实际字节）、`Url`（匿名直链）、`DownloadUrl`（ID 端点）、`Thumbnail`（仅图片有值）。前端拿到即可直接渲染，不需要再拼任何路径。
+
+#### 可见性校验配置（`Findx:Storage:Access`）
+
+`{id}` 端点的**鉴权**（必须登录）由控制器特性固定，**授权范围**（能读哪些记录）可配：
+
+```json
+{
+  "Findx": {
+    "Storage": {
+      "Access": {
+        "ValidateTenant": true,
+        "ValidateOrg": true
+      }
+    }
+  }
+}
+```
+
+| 键 | 默认 | 语义 |
+|---|---|---|
+| `ValidateTenant` | `true` | 是否校验租户隔离，关掉后不再比对 `TenantId`，适合单租户部署 |
+| `ValidateOrg` | `true` | 是否校验机构（部门）隔离，关掉后有归属机构的文件不再限定本机构 |
+
+两项都不配时与历史行为完全一致（都校验）。越权仍返回 `404`，不区分「无权限」与「不存在」。
+
+**什么时候关 `ValidateOrg`**：一张业务单据的附件常由多个部门协作上传，若文件可见性本就以业务单据为准（能看单据就能看附件），文件侧再按机构过滤会制造「列表能看到缩略图、点下载却 404」的口径错位。此时置 `false` 交由业务侧负责，文件侧只保留租户边界。
+
+`FileQueryService.GetByIdsAsync` 与按 Id 读取端点共用同一份配置，不会出现「回填得过、下载不过」。批量回填接口的 `user` 传 `null` 时本就不做过滤（业务侧已确认单据可见性），该行为不受此配置影响。
 
 `POST /api/system/user-file/add` 的入参已从"前端自填 `Path`/`Length`/`ContentType`"改为 `FileId`，服务端按记录取键并做租户校验，前端不再参与路径拼接。
 

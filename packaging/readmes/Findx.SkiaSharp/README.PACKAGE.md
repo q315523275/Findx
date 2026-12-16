@@ -3,7 +3,7 @@
 SkiaSharp 图片处理组件：基于 `SkiaSharp` 实现与 `Findx.ImageSharp` 等价的能力，业务调用仍是 `IImageProcessor` / `IVerifyCoder` 接口，切换实现零改动。
 
 - 目标框架：`net6.0` / `net8.0` / `net10.0`
-- 底层依赖：SkiaSharp 3.119.4
+- 底层依赖：SkiaSharp 4.159.0
 - 许可证：MIT
 
 ## 安装
